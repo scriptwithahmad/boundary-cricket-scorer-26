@@ -9,6 +9,7 @@ export { IconButton } from './IconButton';
 export { Button } from './Button';
 export { Chip } from './Chip';
 export { Segmented } from './Segmented';
+export { SwipePages } from './SwipePages';
 export { Badge } from './Badge';
 export { LiveDot } from './LiveDot';
 export { Field } from './Field';

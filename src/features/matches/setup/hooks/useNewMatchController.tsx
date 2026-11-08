@@ -184,6 +184,7 @@ export function useNewMatchController() {
               <PlayerRow
                 key={p.id}
                 name={p.name}
+                photoUri={p.photoUri}
                 sub={p.role}
                 color={team.color}
                 selected={on}

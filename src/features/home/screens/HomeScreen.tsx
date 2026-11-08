@@ -239,9 +239,10 @@ const styles = StyleSheet.create({
   liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#FF7A7A' },
   heroBtn: {
     marginTop: 12,
-    alignSelf: 'flex-start',
+    alignSelf: 'stretch',
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 8,
     height: 48,
     paddingHorizontal: 22,

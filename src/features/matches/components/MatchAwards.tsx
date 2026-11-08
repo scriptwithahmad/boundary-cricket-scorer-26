@@ -81,6 +81,7 @@ export function MatchAwards({ match }: { match: Match }) {
             <PlayerRow
               key={playerId}
               name={playerName(playerId)}
+              photoUri={store.players.find(p => p.id === playerId)?.photoUri ?? match.players[playerId]?.photoUri}
               sub={match.teams[match.players[playerId]?.teamId]?.name ?? 'Team'}
               color={match.teams[match.players[playerId]?.teamId]?.color}
               selected={playerId === playerOfMatchId}

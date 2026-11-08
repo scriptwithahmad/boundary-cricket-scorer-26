@@ -245,12 +245,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           teams: d.teams.filter((t) => t.id !== id),
           players: d.players.filter((p) => p.teamId !== id),
         })),
-      addPlayer: (teamId, name, role) =>
+      addPlayer: (teamId, name, role, photoUri) =>
         setData((d) => ({
           ...d,
           players: [
             ...d.players,
-            { id: uid(), teamId, name: name.trim(), role },
+            { id: uid(), teamId, name: name.trim(), role, photoUri },
           ],
         })),
       updatePlayer: (id, patch) =>

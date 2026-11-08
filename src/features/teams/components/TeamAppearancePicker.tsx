@@ -34,7 +34,7 @@ function PickerSection({ title, preview, children }: { title: string; preview: R
         <Animated.View style={arrowStyle}><ChevronDown size={18} color={colors.textMuted} /></Animated.View>
       </Tap>
       <Animated.View style={[{ height: 0, opacity: 0, minHeight: 0, overflow: 'hidden' }, bodyStyle]} pointerEvents={open ? 'auto' : 'none'} accessibilityElementsHidden={!open} importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}>
-        <View onLayout={(event) => setHeight(event.nativeEvent.layout.height)} style={{ position: 'absolute', top: 0, left: 0, right: 0, paddingTop: 8, paddingBottom: 14, paddingHorizontal: 14 }}>
+        <View onLayout={(event) => setHeight(event.nativeEvent.layout.height)} style={{ position: 'absolute', top: 0, left: 0, right: 0, paddingTop: 4, paddingBottom: 10, paddingHorizontal: 12 }}>
           {children}
         </View>
       </Animated.View>

@@ -396,7 +396,7 @@ export function createMatch(cfg: NewMatchConfig, teams: Team[], players: Player[
   const snapPlayers: Record<string, PlayerSnap> = {};
   [...cfg.squadA, ...cfg.squadB].forEach((id) => {
     const p = players.find((x) => x.id === id);
-    if (p) snapPlayers[id] = { name: p.name, teamId: p.teamId, role: p.role };
+    if (p) snapPlayers[id] = { name: p.name, teamId: p.teamId, role: p.role, photoUri: p.photoUri };
   });
   const batFirst = cfg.decision === 'bat' ? cfg.tossWinnerId : cfg.tossWinnerId === tA.id ? tB.id : tA.id;
   const bowlFirst = batFirst === tA.id ? tB.id : tA.id;

@@ -106,7 +106,7 @@ export function useScoringController() {
   const bowlerStat = bowl.find((b) => b.id === inn.bowler);
   const name = (pid: string | null) => (pid ? m.players[pid]?.name ?? 'Player' : '—');
   const hasPlayedBall = (playerId: string) =>
-    inn.balls.some((ball) => ball.batterId === playerId || ball.nonStrikerId === playerId);
+    inn.balls.some((ball) => ball.batterId === playerId && !ball.noDelivery && ball.extra !== 'wd');
   const currentOverStarted = inn.balls.some((ball) => !ball.noDelivery && ball.over === Math.floor(t.legal / 6));
   const canChangeBowler = m.status === 'live' && inn.status === 'live' && !!inn.bowler && !currentOverStarted;
   const openPlayerPicker = (target: 'striker' | 'nonStriker' | 'bowler') => {

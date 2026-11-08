@@ -15,6 +15,7 @@ export function PlayerRow({
   disabled,
   selected,
   captain,
+  photoUri,
 }: {
   name: string;
   sub?: string;
@@ -24,6 +25,7 @@ export function PlayerRow({
   disabled?: boolean;
   selected?: boolean;
   captain?: boolean;
+  photoUri?: string;
 }) {
   const { colors } = useTheme();
   return (
@@ -43,7 +45,7 @@ export function PlayerRow({
         opacity: disabled ? 0.4 : 1,
       }}
     >
-      <Avatar name={name} color={color} size={40} />
+      <Avatar name={name} color={color} size={40} photoUri={photoUri} />
       <View style={{ flex: 1 }}>
         {captain ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 4 }}>

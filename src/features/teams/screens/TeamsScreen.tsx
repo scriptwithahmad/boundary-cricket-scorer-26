@@ -8,6 +8,7 @@ import { TeamAppearancePicker } from '@/src/features/teams/components/TeamAppear
 import type { TeamBadge } from '@/src/types/teamBadge';
 import { useStore, makeShort } from '@/src/store';
 import { TEAM_COLORS, useTheme } from '@/src/theme';
+import { teamRecord } from '@/src/engine/teamRecord';
 
 export default function Teams() {
   const router = useRouter();
@@ -45,8 +46,10 @@ export default function Teams() {
         <View style={{ gap: 12 }}>
           {store.teams.map((t, i) => {
             const count = store.players.filter((p) => p.teamId === t.id).length;
+            const record = teamRecord(t.id, store.matches);
             return (
-              <Card key={t.id} index={i} onPress={() => router.push(`/team/${t.id}` as any)} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+              <Card key={t.id} index={i} onPress={() => router.push(`/team/${t.id}` as any)} style={{ gap: 14 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
                 <Avatar name={t.short} color={t.color} size={52} badge={t.badge} />
                 <View style={{ flex: 1 }}>
                   <AppText variant="heading" numberOfLines={1}>
@@ -58,6 +61,20 @@ export default function Teams() {
                   </AppText>
                 </View>
                 <ChevronRight size={20} color={colors.textFaint} />
+                </View>
+                <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12 }}>
+                  {[
+                    { label: 'Matches', value: record.total },
+                    { label: 'Wins', value: record.wins },
+                    { label: 'Losses', value: record.losses },
+                    { label: 'Draws', value: record.draws },
+                    { label: 'Win %', value: `${Number(record.winPercentage.toFixed(1))}%` },
+                  ].map(stat => <View key={stat.label} style={{ flex: 1, gap: 3, alignItems: 'center' }}
+                    accessibilityLabel={stat.label === 'Win %' ? `${stat.value} win rate across ${record.completed} completed matches` : `${stat.label}: ${stat.value}`}>
+                    <AppText variant="bodyStrong" style={{ fontSize: 13, textAlign: 'center', fontVariant: ['tabular-nums'] }}>{stat.value}</AppText>
+                    <AppText variant="caption" color="textMuted" style={{ fontSize: 11, textAlign: 'center' }}>{stat.label}</AppText>
+                  </View>)}
+                </View>
               </Card>
             );
           })}

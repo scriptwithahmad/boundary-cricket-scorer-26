@@ -1,16 +1,33 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View } from 'react-native';
-import { AppText, Card, Tap } from '@/src/components/ui';
-import { economy, oversText, strikeRate } from '@/src/engine/cricket';
+import { AppText, Button, Card, Sheet, Tap } from '@/src/components/ui';
+import { battingCard, bowlingCard, economy, oversText, strikeRate } from '@/src/engine/cricket';
+import { WagonWheel } from '../../components/WagonWheel';
 import type { useScoringController } from '../hooks/useScoringController';
 import { cols } from '../constants';
 import { styles } from '../constants';
 
 type Props = Pick<NonNullable<ReturnType<typeof useScoringController>>, 'id' | 'colors' | 'store' | 'compact' | 'inn' | 'bowlTeam' | 'striker' | 'nonStriker' | 'bowlerStat' | 'name' | 'hasPlayedBall' | 'canChangeBowler' | 'openPlayerPicker' | 'live'>;
 
+function StatisticsTable({ rows, borderColor }: { rows: [string, string | number][]; borderColor: string }) {
+  return <View style={{ borderWidth: 1, borderColor, borderRadius: 12, overflow: 'hidden' }}>
+    <View style={{ flexDirection: 'row', paddingHorizontal: 14, paddingVertical: 10, borderBottomWidth: 1, borderColor }}>
+      <AppText variant="label" color="textMuted" style={{ flex: 1 }}>Statistic</AppText>
+      <AppText variant="label" color="textMuted" style={{ flex: 1, textAlign: 'right' }}>Value</AppText>
+    </View>
+    {rows.map(([label, value], index) => <View key={label} style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 10, borderBottomWidth: index < rows.length - 1 ? 1 : 0, borderColor }}>
+      <AppText variant="body" color="textMuted" style={{ flex: 1 }}>{label}</AppText>
+      <AppText variant="bodyStrong" style={{ flex: 1, textAlign: 'right', fontVariant: ['tabular-nums'] }}>{value}</AppText>
+    </View>)}
+  </View>;
+}
+
 export function CreaseTable({ controller }: { controller: Props }) {
   const { id, colors, store, compact, inn, bowlTeam, striker, nonStriker, bowlerStat, name, hasPlayedBall, canChangeBowler, openPlayerPicker, live } = controller;
-  return (<Card style={{ marginTop: compact ? 10 : 16, gap: compact ? 2 : 4, padding: compact ? 12 : 16 }}>
+  const [detail, setDetail] = useState<{ id: string; kind: 'batting' | 'bowling' } | null>(null);
+  const batting = detail?.kind === 'batting' ? battingCard(inn).find(s => s.id === detail.id) : undefined;
+  const bowling = detail?.kind === 'bowling' ? bowlingCard(inn).find(s => s.id === detail.id) : undefined;
+  return (<><Card style={{ marginTop: compact ? 10 : 16, gap: compact ? 2 : 4, padding: compact ? 12 : 16 }}>
     <View style={[styles.tableRow, compact && { paddingVertical: 3 }]}>
       <AppText variant="label" color="textFaint" style={{ flex: 1 }}>
         Batter
@@ -31,11 +48,13 @@ export function CreaseTable({ controller }: { controller: Props }) {
     ].map(({ s, strike }, i) => (
       <View key={i} style={styles.tableRow}>
         <View style={{ flex: 1 }}>
-          {s && live && inn.status === 'live' && !hasPlayedBall(s.id) ? (
+          {s ? (
             <Tap
-              onPress={() => openPlayerPicker(strike ? 'striker' : 'nonStriker')}
-              accessibilityLabel={`Change ${strike ? 'striker' : 'non-striker'} ${name(s.id)}`}
-              accessibilityHint="Opens the player picker"
+              onPress={() => live && inn.status === 'live' && !hasPlayedBall(s.id)
+                ? openPlayerPicker(strike ? 'striker' : 'nonStriker')
+                : setDetail({ id: s.id, kind: 'batting' })}
+              accessibilityLabel={`${live && inn.status === 'live' && !hasPlayedBall(s.id) ? 'Change' : 'View batting details for'} ${name(s.id)}`}
+              accessibilityHint={live && inn.status === 'live' && !hasPlayedBall(s.id) ? 'Opens the player picker' : 'Opens current innings statistics and wagon wheel'}
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
                 {strike ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primary }} /> : null}
@@ -48,7 +67,7 @@ export function CreaseTable({ controller }: { controller: Props }) {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
               {s && strike ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primary }} /> : null}
               <AppText variant="bodyStrong" style={{ flex: 1 }} numberOfLines={1} color={!s ? 'textFaint' : strike ? 'primary' : 'text'}>
-                {s ? name(s.id) : 'Waiting…'}
+                Waiting…
               </AppText>
             </View>
           )}
@@ -77,11 +96,11 @@ export function CreaseTable({ controller }: { controller: Props }) {
         <AppText variant="label" color="textFaint">
           Bowler · {bowlTeam.short}
         </AppText>
-        {inn.bowler && canChangeBowler ? (
+        {inn.bowler ? (
           <Tap
-            onPress={() => openPlayerPicker('bowler')}
-            accessibilityLabel={`Change bowler ${name(inn.bowler)}`}
-            accessibilityHint="Opens the bowler picker"
+            onPress={() => canChangeBowler ? openPlayerPicker('bowler') : setDetail({ id: inn.bowler!, kind: 'bowling' })}
+            accessibilityLabel={`${canChangeBowler ? 'Change bowler' : 'View bowling details for'} ${name(inn.bowler)}`}
+            accessibilityHint={canChangeBowler ? 'Opens the bowler picker' : 'Opens current innings bowling statistics'}
           >
             <AppText variant="bodyStrong" numberOfLines={1}>
               {name(inn.bowler)}
@@ -103,5 +122,26 @@ export function CreaseTable({ controller }: { controller: Props }) {
         </AppText>
       </View> : null}
     </View>
-  </Card>);
+  </Card>
+    <Sheet visible={detail !== null} onClose={() => setDetail(null)}
+      title={detail ? name(detail.id) : ''}
+      subtitle={detail?.kind === 'batting' ? 'Batting · current innings' : 'Bowling · current innings'}
+      footer={<Button label="Back to scoring" onPress={() => setDetail(null)} />}>
+      {batting ? <>
+        <StatisticsTable borderColor={colors.border} rows={[
+          ['Runs', batting.runs], ['Balls faced', batting.balls], ['Fours', batting.fours],
+          ['Sixes', batting.sixes], ['Strike rate', strikeRate(batting.runs, batting.balls)],
+        ]} />
+        <WagonWheel shots={inn.balls.filter(ball => ball.batterId === detail?.id && ball.runs > 0)} />
+      </> : null}
+      {bowling ? <>
+        <StatisticsTable borderColor={colors.border} rows={[
+          ['Overs', oversText(bowling.balls)], ['Maidens', bowling.maidens],
+          ['Runs conceded', bowling.runs], ['Wickets', bowling.wickets],
+          ['Economy', economy(bowling.runs, bowling.balls)],
+          ['Wides', bowling.wides], ['No balls', bowling.noBalls],
+        ]} />
+      </> : null}
+    </Sheet>
+  </>);
 }

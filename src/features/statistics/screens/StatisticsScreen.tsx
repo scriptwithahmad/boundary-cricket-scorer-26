@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { Check, Crown, Search, SlidersHorizontal, TrendingUp, Users, X } from 'lucide-react-native';
 import { TeamBadgeIcon } from '@/src/components/cricket/TeamBadgeIcon';
 import type { Team } from '@/src/types';
-import { AppText, Button, Card, EmptyState, IconButton, Screen, ScreenHeader, Segmented, SectionHeader, Sheet, Tap } from '@/src/components/ui';
+import { AppText, Button, Card, EmptyState, IconButton, Screen, ScreenHeader, Segmented, SectionHeader, Sheet, SwipePages, Tap } from '@/src/components/ui';
 import { Avatar } from '@/src/components/cricket/Avatar';
 import { useStore } from '@/src/store';
 import { fonts, useTheme } from '@/src/theme';
@@ -12,6 +12,7 @@ import { battingAvg, economy, oversText, strikeRate, Career } from '@/src/engine
 import { LinearGradient } from 'expo-linear-gradient';
 
 type Tab = 'batting' | 'bowling';
+const TABS: Tab[] = ['batting', 'bowling'];
 
 export default function Stats() {
   const router = useRouter();
@@ -26,24 +27,22 @@ export default function Stats() {
   const filtered = Boolean(query.trim() || activeTeamIds.length);
 
   const all = useMemo(() => Object.values(store.careers).filter((c) => c.matches > 0), [store.careers]);
-  const list = useMemo(() => {
+  const lists = useMemo(() => {
     const candidates = all.filter((career) =>
       (!activeTeamIds.length || activeTeamIds.includes(career.teamId)) &&
       career.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
-    const l =
-      tab === 'batting'
-        ? candidates.filter((c) => c.balls > 0).sort((a, b) => b.runs - a.runs || b.balls - a.balls)
-        : candidates
+    return {
+      batting: candidates.filter((c) => c.balls > 0).sort((a, b) => b.runs - a.runs || b.balls - a.balls),
+      bowling: candidates
           .filter((c) => c.bowlBalls > 0)
-          .sort((a, b) => b.wickets - a.wickets || a.bowlRuns / a.bowlBalls - b.bowlRuns / b.bowlBalls);
-    return l;
-  }, [all, tab, activeTeamIds, query]);
+          .sort((a, b) => b.wickets - a.wickets || a.bowlRuns / a.bowlBalls - b.bowlRuns / b.bowlBalls),
+    };
+  }, [all, activeTeamIds, query]);
 
   const color = (c: Career) => store.teams.find((t) => t.id === c.teamId)?.color;
-  const top = list[0];
 
   return (
-    <Screen>
+    <Screen scroll={false} contentStyle={{ paddingBottom: 0 }}>
       <ScreenHeader title="Statistics" subtitle="Career numbers across every match" />
       <Segmented<Tab>
         value={tab}
@@ -86,7 +85,10 @@ export default function Stats() {
         </View>
       </View>
 
-      {list.length === 0 ? (
+      <SwipePages values={TABS} value={tab} onChange={setTab}>{(tab) => {
+        const list = lists[tab];
+        const top = list[0];
+        return <>{list.length === 0 ? (
         <EmptyState icon={filtered ? Search : TrendingUp} title={filtered ? 'No matching players' : 'No stats yet'} text={filtered ? `No ${tab} statistics match these filters. Try another name or team.` : 'Score a few balls and the leaderboards will build themselves.'}>
           {filtered ? <Button label="Clear filters" variant="soft" onPress={() => { setQuery(''); setTeamIds([]); }} /> : null}
         </EmptyState>
@@ -102,7 +104,7 @@ export default function Stats() {
                   </AppText>
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-                  <Avatar name={top.name} color={color(top)} size={56} />
+                  <Avatar name={top.name} color={color(top)} size={56} photoUri={store.players.find(p => p.id === top.id)?.photoUri} />
                   <View style={{ flex: 1 }}>
                     <AppText variant="heading" color={colors.onHero} numberOfLines={1}>
                       {top.name}
@@ -128,7 +130,7 @@ export default function Stats() {
                 <AppText variant="bodyStrong" color={i < 3 ? 'primary' : 'textFaint'} style={{ width: 22, fontVariant: ['tabular-nums'] }}>
                   {i + 1}
                 </AppText>
-                <Avatar name={c.name} color={color(c)} size={40} />
+                <Avatar name={c.name} color={color(c)} size={40} photoUri={store.players.find(p => p.id === c.id)?.photoUri} />
                 <View style={{ flex: 1 }}>
                   <AppText variant="bodyStrong" numberOfLines={1}>
                     {c.name}
@@ -152,6 +154,8 @@ export default function Stats() {
           </View>
         </>
       )}
+        </>;
+      }}</SwipePages>
       <Sheet visible={filterOpen} onClose={() => setFilterOpen(false)} title="Filter by team" subtitle="Select one or more teams. Applies to batting and bowling." footer={<Button label="Done" onPress={() => setFilterOpen(false)} />}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {([null, ...store.teams] as (Team | null)[]).map((team) => {

@@ -5,10 +5,10 @@ import { PlayerRow } from '@/src/features/players/components/PlayerRow';
 import { oversText } from '@/src/engine/cricket';
 import type { useScoringController } from '../hooks/useScoringController';
 
-type Props = Pick<NonNullable<ReturnType<typeof useScoringController>>, 'inn' | 'pickerOpen' | 'pickerTarget' | 'm' | 'batTeam' | 'bowlTeam' | 'name' | 'limit' | 'bowlerOvers' | 'pickerBatters' | 'pickerBowlers' | 'openRare' | 'closePlayerPicker' | 'selectPlayer'>;
+type Props = Pick<NonNullable<ReturnType<typeof useScoringController>>, 'store' | 'inn' | 'pickerOpen' | 'pickerTarget' | 'm' | 'batTeam' | 'bowlTeam' | 'name' | 'limit' | 'bowlerOvers' | 'pickerBatters' | 'pickerBowlers' | 'openRare' | 'closePlayerPicker' | 'selectPlayer'>;
 
 export function PlayerPickerSheet({ controller }: { controller: Props }) {
-  const { inn, pickerOpen, pickerTarget, m, batTeam, bowlTeam, name, limit, bowlerOvers, pickerBatters, pickerBowlers, openRare, closePlayerPicker, selectPlayer } = controller;
+  const { store, inn, pickerOpen, pickerTarget, m, batTeam, bowlTeam, name, limit, bowlerOvers, pickerBatters, pickerBowlers, openRare, closePlayerPicker, selectPlayer } = controller;
   return (<Sheet
     visible={pickerOpen && pickerTarget !== null}
     onClose={closePlayerPicker}
@@ -30,6 +30,7 @@ export function PlayerPickerSheet({ controller }: { controller: Props }) {
             <PlayerRow
               key={pid}
               name={name(pid)}
+              photoUri={store.players.find(p => p.id === pid)?.photoUri ?? m.players[pid]?.photoUri}
               sub={m.players[pid]?.role}
               color={bowlTeam.color}
               disabled={rested || maxed}
@@ -47,6 +48,7 @@ export function PlayerPickerSheet({ controller }: { controller: Props }) {
           <PlayerRow
             key={pid}
             name={name(pid)}
+            photoUri={store.players.find(p => p.id === pid)?.photoUri ?? m.players[pid]?.photoUri}
             sub={m.players[pid]?.role}
             color={batTeam.color}
             onPress={() => selectPlayer(pid)}

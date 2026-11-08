@@ -5,6 +5,7 @@ import { Check, Crown, ChevronRight, Pencil, Plus, Swords, Trash2, UserPlus } fr
 import { AppText, Badge, Button, Card, Chip, ConfirmSheet, EmptyState, Field, IconButton, Screen, ScreenHeader, SectionHeader, Sheet } from '@/src/components/ui';
 import { Avatar } from '@/src/components/cricket/Avatar';
 import { PlayerRow } from '@/src/features/players/components/PlayerRow';
+import { PlayerPhotoEditor } from '@/src/features/players/components/PlayerPhotoEditor';
 import { ColorPicker } from '@/src/features/teams/components/ColorPicker';
 import { TeamBadgePicker } from '@/src/features/teams/components/TeamBadgePicker';
 import type { TeamBadge } from '@/src/types/teamBadge';
@@ -18,12 +19,14 @@ export default function TeamDetail() {
   const { colors } = useTheme();
   const store = useStore();
   const team = store.teams.find((t) => t.id === id);
-  const players = store.players.filter((p) => p.teamId === id);
+  const players = store.players.filter((p) => p.teamId === id)
+    .sort((a, b) => Number(b.id === team?.captainId) - Number(a.id === team?.captainId));
 
   const [playerOpen, setPlayerOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [pName, setPName] = useState('');
   const [pRole, setPRole] = useState<Role>('Batter');
+  const [pPhoto, setPPhoto] = useState<string | undefined>();
   const [added, setAdded] = useState(0);
 
   const [teamOpen, setTeamOpen] = useState(false);
@@ -48,6 +51,7 @@ export default function TeamDetail() {
     setEditingId(null);
     setPName('');
     setPRole('Batter');
+    setPPhoto(undefined);
     setAdded(0);
     setPlayerOpen(true);
   };
@@ -56,17 +60,19 @@ export default function TeamDetail() {
     setEditingId(pid);
     setPName(p.name);
     setPRole(p.role);
+    setPPhoto(p.photoUri);
     setPlayerOpen(true);
   };
   const savePlayer = () => {
     if (!pName.trim()) return;
     if (editingId) {
-      store.updatePlayer(editingId, { name: pName.trim(), role: pRole });
+      store.updatePlayer(editingId, { name: pName.trim(), role: pRole, photoUri: pPhoto });
       setPlayerOpen(false);
     } else {
-      store.addPlayer(team.id, pName, pRole);
+      store.addPlayer(team.id, pName, pRole, pPhoto);
       setAdded((n) => n + 1);
       setPName('');
+      setPPhoto(undefined);
     }
   };
   const openTeamEdit = () => {
@@ -122,6 +128,7 @@ export default function TeamDetail() {
               <PlayerRow
                 key={p.id}
                 name={p.name}
+                photoUri={p.photoUri}
                 captain={p.id === team.captainId}
                 sub={p.role}
                 color={team.color}
@@ -148,7 +155,7 @@ export default function TeamDetail() {
 
       <Sheet visible={captainOpen} onClose={() => setCaptainOpen(false)} title="Choose captain" subtitle="One captain leads each team.">
         {players.map((p) => (
-          <PlayerRow key={p.id} name={p.name} sub={p.role} color={team.color}
+          <PlayerRow key={p.id} name={p.name} sub={p.role} color={team.color} photoUri={p.photoUri}
             selected={p.id === team.captainId}
             trailing={p.id === team.captainId ? <Check size={20} color={colors.primary} /> : undefined}
             onPress={() => { store.updateTeam(team.id, { captainId: p.id }); setCaptainOpen(false); }} />
@@ -172,6 +179,7 @@ export default function TeamDetail() {
           </>
         }
       >
+        <PlayerPhotoEditor key={editingId ?? `new-${added}`} name={pName} color={team.color} photoUri={pPhoto} onChange={setPPhoto} />
         <Field label="Player name" value={pName} onChangeText={setPName} placeholder="e.g. Muhammad Ahmad" autoFocus returnKeyType="done" onSubmitEditing={savePlayer} />
         <View style={{ gap: 8 }}>
           <AppText variant="label" color="textMuted">
