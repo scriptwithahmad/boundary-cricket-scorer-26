@@ -1,4 +1,3 @@
-import React from 'react';
 import { View } from 'react-native';
 import { X } from 'lucide-react-native';
 import { AppText, IconButton } from '@/src/components/ui';

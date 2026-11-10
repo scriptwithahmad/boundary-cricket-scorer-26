@@ -1,4 +1,3 @@
-import React from 'react';
 import type { useScoringController } from '../hooks/useScoringController';
 
 import { ScoringKeepAwake } from './ScoringKeepAwake';

@@ -1,14 +1,13 @@
-import React from 'react';
 import { View } from 'react-native';
 import { AppText, Button, Chip, Sheet } from '@/src/components/ui';
 import { WICKET_LABEL } from '@/src/engine/cricket';
 import type { useScoringController } from '../hooks/useScoringController';
 import { RARE_KINDS } from '../constants';
 
-type Props = Pick<NonNullable<ReturnType<typeof useScoringController>>, 'store' | 'inn' | 'need' | 'rareOpen' | 'setRareOpen' | 'rareKind' | 'setRareKind' | 'rareOut' | 'setRareOut' | 'rareRuns' | 'setRareRuns' | 'rareExtra' | 'setRareExtra' | 'dismissalConfirmation' | 'setDismissalConfirmation' | 'striker' | 'nonStriker' | 'name' | 'pickerBatters' | 'rareCandidates' | 'betweenDeliveries' | 'confirmRare' | 'extrasOptions'>;
+type Props = Pick<NonNullable<ReturnType<typeof useScoringController>>, 'store' | 'inn' | 'need' | 'rareOpen' | 'setRareOpen' | 'rareKind' | 'setRareKind' | 'rareOut' | 'setRareOut' | 'rareRuns' | 'setRareRuns' | 'rareExtra' | 'setRareExtra' | 'dismissalConfirmation' | 'setDismissalConfirmation' | 'name' | 'pickerBatters' | 'rareCandidates' | 'betweenDeliveries' | 'confirmRare' | 'extrasOptions'>;
 
 export function RareDismissalSheet({ controller }: { controller: Props }) {
-  const { store, inn, need, rareOpen, setRareOpen, rareKind, setRareKind, rareOut, setRareOut, rareRuns, setRareRuns, rareExtra, setRareExtra, dismissalConfirmation, setDismissalConfirmation, striker, nonStriker, name, pickerBatters, rareCandidates, betweenDeliveries, confirmRare, extrasOptions } = controller;
+  const { store, inn, need, rareOpen, setRareOpen, rareKind, setRareKind, rareOut, setRareOut, rareRuns, setRareRuns, rareExtra, setRareExtra, dismissalConfirmation, setDismissalConfirmation, name, pickerBatters, rareCandidates, betweenDeliveries, confirmRare, extrasOptions } = controller;
   return (<Sheet visible={rareOpen && dismissalConfirmation === null} onClose={() => setRareOpen(false)} title="Rare dismissals"
     footer={<Button label="Confirm dismissal" variant="danger" disabled={!rareKind || !rareOut || !rareCandidates.includes(rareOut)} onPress={() => store.confirmWickets ? setDismissalConfirmation('rare') : confirmRare()} />}>
     <View style={{ gap: 8 }}>

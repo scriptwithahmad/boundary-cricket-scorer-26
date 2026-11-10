@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import { ReactNode } from 'react';
 import { StyleProp, Text, TextStyle } from 'react-native';
 import { Palette, useTheme } from '@/src/theme';
 import type { Variant } from './textTypes';

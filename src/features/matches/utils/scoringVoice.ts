@@ -1,0 +1,27 @@
+import * as Speech from 'expo-speech';
+import type { AppPreferences } from '@/src/store/preferences';
+
+type VoicePreference = AppPreferences['speechVoice'];
+
+// Voice metadata has no gender field. Match recognizable English voice names;
+// engines with opaque identifiers use a pitch adjustment instead.
+const voiceNames = {
+  male: /\b(male|man|daniel|david|james|alex|fred|tom|guy|george|ryan|arthur|oliver|lee|rishi|aaron)\b/i,
+  female: /\b(female|woman|samantha|zira|susan|victoria|karen|moira|tessa|fiona|serena|ava|allison|siri|aria|jenny|sara|sonia|natasha|sangeeta)\b/i,
+};
+
+export function selectScoringVoice(voices: Speech.Voice[], preference: VoicePreference): Speech.SpeechOptions {
+  if (preference === 'system') return {};
+  const english = voices.filter(voice => /^en(?:[-_]|$)/i.test(voice.language));
+  const voice = english.find(voice => voiceNames[preference].test(`${voice.name} ${voice.identifier}`));
+  return voice ? { voice: voice.identifier, pitch: 1 } : { pitch: preference === 'male' ? 0.85 : 1.15 };
+}
+
+export async function scoringVoiceOptions(preference: VoicePreference): Promise<Speech.SpeechOptions> {
+  if (preference === 'system') return {};
+  try {
+    return selectScoringVoice(await Speech.getAvailableVoicesAsync(), preference);
+  } catch {
+    return selectScoringVoice([], preference);
+  }
+}

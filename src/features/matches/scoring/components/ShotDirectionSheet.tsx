@@ -1,4 +1,3 @@
-import React from 'react';
 import { AppText, Button, Sheet } from '@/src/components/ui';
 import { WagonWheel } from '@/src/features/matches/components/WagonWheel';
 import type { useScoringController } from '../hooks/useScoringController';

@@ -83,6 +83,8 @@ export interface MatchResult {
 }
 
 export interface Match {
+  tournamentId?: string;
+  fixtureId?: string;
   id: string;
   createdAt: number;
   format: Format;
@@ -102,12 +104,15 @@ export interface Match {
 }
 
 export interface AppData {
+  tournaments?: Tournament[];
   teams: Team[];
   players: Player[];
   matches: Match[];
 }
 
 export interface NewMatchConfig {
+  tournamentId?: string;
+  fixtureId?: string;
   format: Format;
   overs: number;
   bowlerOversLimit?: number;
@@ -118,4 +123,14 @@ export interface NewMatchConfig {
   squadB: string[];
   tossWinnerId: string;
   decision: 'bat' | 'bowl';
+}
+
+export interface Tournament {
+  id: string;
+  name: string;
+  createdAt: number;
+  format: Format;
+  overs: number;
+  teamIds: string[];
+  fixtures: { id: string; teamAId: string; teamBId: string }[];
 }

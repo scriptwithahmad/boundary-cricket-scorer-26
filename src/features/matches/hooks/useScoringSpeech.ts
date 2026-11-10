@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import * as Speech from 'expo-speech';
 import { ballRuns, currentInnings, totals, WICKET_LABEL } from '@/src/engine/cricket';
 import type { Match } from '@/src/types';
+import type { AppPreferences } from '@/src/store/preferences';
+import { scoringVoiceOptions } from '../utils/scoringVoice';
 
 export function scoringAnnouncement(match: Match): string {
   const innings = currentInnings(match);
@@ -29,7 +31,7 @@ export function scoringAnnouncement(match: Match): string {
   return parts.join(' ');
 }
 
-export function useScoringSpeech(match: Match | undefined, enabled: boolean, volume = 1) {
+export function useScoringSpeech(match: Match | undefined, enabled: boolean, volume = 1, voice: AppPreferences['speechVoice'] = 'system') {
   const previous = useRef<{ matchId: string; innings: number; count: number; lastId?: string } | null>(null);
   useEffect(() => {
     const innings = match ? currentInnings(match) : undefined;
@@ -43,14 +45,15 @@ export function useScoringSpeech(match: Match | undefined, enabled: boolean, vol
       before.innings === match.innings.length && innings.balls.length > before.count && last.id !== before.lastId;
     let cancelled = false;
     // Replace pending speech so quick scoring cannot leave a queue of stale updates.
-    void Speech.stop().then(() => {
+    void Speech.stop().then(async () => {
       if (!cancelled && enabled && volume > 0 && appended) {
-        Speech.speak(scoringAnnouncement(match), { language: 'en', volume, onError: () => { } });
+        const voiceOptions = voice === 'system' ? {} : await scoringVoiceOptions(voice);
+        if (!cancelled) Speech.speak(scoringAnnouncement(match), { language: 'en', volume, ...voiceOptions, onError: () => { } });
       }
     }).catch(() => { });
     return () => {
       cancelled = true;
       void Speech.stop().catch(() => { });
     };
-  }, [match, enabled, volume]);
+  }, [match, enabled, volume, voice]);
 }

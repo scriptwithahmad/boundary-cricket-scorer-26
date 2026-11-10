@@ -1,15 +1,4 @@
-import type {
-  Ball,
-  ExtraType,
-  Innings,
-  Match,
-  NewMatchConfig,
-  Player,
-  Team,
-  Wicket,
-  WicketKind,
-  PlayerSnap,
-} from '../types';
+import type { Ball, ExtraType, Innings, Match, NewMatchConfig, Player, Team, Wicket, WicketKind, PlayerSnap } from '../types';
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
@@ -403,6 +392,8 @@ export function createMatch(cfg: NewMatchConfig, teams: Team[], players: Player[
   return {
     id: uid(),
     createdAt: Date.now(),
+    tournamentId: cfg.tournamentId,
+    fixtureId: cfg.fixtureId,
     format: cfg.format,
     overs: cfg.overs,
     bowlerOversLimit: cfg.bowlerOversLimit,

@@ -25,6 +25,7 @@ let stops = 0;
 let ref = { current: null };
 let cleanup;
 const speech = load('../src/features/matches/hooks/useScoringSpeech.ts', {
+  '../utils/scoringVoice': { scoringVoiceOptions: async voice => ({ voice: `device-${voice}`, pitch: 1 }) },
   react: { useRef: () => ref, useEffect: (effect) => { cleanup?.(); cleanup = effect(); } },
   'expo-speech': { stop: async () => { stops++; }, speak: (text, options) => { spoken.push(text); spokenOptions.push(options); } },
   '@/src/engine/cricket': cricket,
@@ -36,8 +37,9 @@ const fixture = () => ({
   innings: [{ battingTeamId: 'a', bowlingTeamId: 'b', balls: [],
     striker: 'a1', nonStriker: 'a2', bowler: 'b1', lastOverBowler: null, status: 'live' }],
 });
-const render = async (match, enabled, volume = 1) => {
-  speech.useScoringSpeech(match, enabled, volume);
+const render = async (match, enabled, volume = 1, voice = 'system') => {
+  speech.useScoringSpeech(match, enabled, volume, voice);
+  await Promise.resolve();
   await Promise.resolve();
 };
 
@@ -77,6 +79,15 @@ async function main() {
   await render(fixture(), true, 0.25);
   await render(cricket.applyBall(fixture(), { runs: 4 }), true, 0.25);
   assert.equal(spokenOptions.at(-1).volume, 0.25, 'selected volume reaches speech');
+  const beforeVoiceChange = spoken.length;
+  await render(cricket.applyBall(fixture(), { runs: 4 }), true, 0.25, 'male');
+  assert.equal(spoken.length, beforeVoiceChange, 'changing voice must not replay the last ball');
+  await render(fixture(), true, 0.25, 'male');
+  await render(cricket.applyBall(fixture(), { runs: 4 }), true, 0.25, 'male');
+  assert.equal(spokenOptions.at(-1).voice, 'device-male');
+  await render(fixture(), true, 0.25, 'female');
+  await render(cricket.applyBall(fixture(), { runs: 6 }), true, 0.25, 'female');
+  assert.equal(spokenOptions.at(-1).voice, 'device-female');
   await render(fixture(), true, 0);
   const beforeMute = spoken.length;
   await render(cricket.applyBall(fixture(), { runs: 6 }), true, 0);

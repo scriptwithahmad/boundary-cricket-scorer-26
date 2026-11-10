@@ -1,6 +1,5 @@
-import React from 'react';
 import { View } from 'react-native';
-import { Button, Screen } from '@/src/components/ui';
+import { AppText, Button, Screen } from '@/src/components/ui';
 import { useNewMatchController } from '../hooks/useNewMatchController';
 import { NewMatchHeader } from '../components/NewMatchHeader';
 import { MatchSetupProgress } from '../components/MatchSetupProgress';
@@ -14,7 +13,7 @@ export default function NewMatch() {
     edges={['top', 'bottom']}
     footer={
       <View style={{ flexDirection: 'row', gap: 12 }}>
-        {step > 0 ? <Button label="Back" variant="secondary" full={false} style={{ flex: 1 }} onPress={() => setStep(step - 1)} /> : null}
+        {step > (controller.tournament ? 2 : 0) ? <Button label="Back" variant="secondary" full={false} style={{ flex: 1 }} onPress={() => setStep(step - 1)} /> : null}
         {step < 3 ? (
           <Button label="Continue" disabled={!canNext} style={{ flex: 2 }} full={false} onPress={() => setStep(step + 1)} />
         ) : (
@@ -24,6 +23,7 @@ export default function NewMatch() {
     }
   >
     <NewMatchHeader controller={controller} />
+    {controller.tournament ? <AppText color="primary">{controller.tournament.name} ? {controller.overs} overs</AppText> : null}
     <MatchSetupProgress controller={controller} />
 
     <MatchSetupSteps controller={controller} />

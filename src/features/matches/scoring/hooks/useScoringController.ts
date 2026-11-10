@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -29,7 +29,7 @@ export function useScoringController() {
   const [isFocused, setIsFocused] = useState(false);
   const [appActive, setAppActive] = useState(AppState.currentState === 'active');
   const match = store.matches.find((m) => m.id === id);
-  useScoringSpeech(match, store.playSound && isFocused && appActive, store.soundVolume);
+  useScoringSpeech(match, store.playSound && isFocused && appActive, store.soundVolume, store.speechVoice);
   const inn = match ? currentInnings(match) : undefined;
   const t = inn ? totals(inn) : undefined;
   const need = match ? needOf(match) : null;

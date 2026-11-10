@@ -1,4 +1,4 @@
-import React from 'react';
+import { View } from 'react-native';
 import { Swords } from 'lucide-react-native';
 import { EmptyState, Screen, ScreenHeader } from '@/src/components/ui';
 import { useScoringController } from './hooks/useScoringController';
@@ -28,7 +28,7 @@ export default function ScoreScreen() {
     </Screen>
   ));
   const { setAvailableHeight, compact } = controller;
-  return (<Screen
+  return (<View style={{ flex: 1 }}><Screen
     edges={['top', 'bottom']}
     fillContent
     onLayout={({ nativeEvent }) => setAvailableHeight(nativeEvent.layout.height)}
@@ -39,8 +39,6 @@ export default function ScoreScreen() {
 
     {/* Scoreboard */}
     <Scoreboard controller={controller} />
-
-    <BoundaryCelebration controller={controller} />
 
     {/* Crease */}
     <CreaseTable controller={controller} />
@@ -69,5 +67,7 @@ export default function ScoreScreen() {
     <WicketConfirmation controller={controller} />
 
     <EndInningsConfirmation controller={controller} />
-  </Screen>);
+  </Screen>
+    <BoundaryCelebration controller={controller} />
+  </View>);
 }

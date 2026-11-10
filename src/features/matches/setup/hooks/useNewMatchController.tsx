@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -13,11 +13,13 @@ import { MAX_SQUAD } from '../constants';
 import type { CoinSide } from '../constants';
 
 export function useNewMatchController() {
-  const { format: fmtParam } = useLocalSearchParams<{ format?: string }>();
+  const { format: fmtParam, tournamentId, fixtureId } = useLocalSearchParams<{ format?: string; tournamentId?: string; fixtureId?: string }>();
   const router = useRouter();
   const { colors } = useTheme();
   const store = useStore();
 
+  const tournament = store.tournaments?.find(t => t.id === tournamentId);
+  const fixture = tournament?.fixtures.find(f => f.id === fixtureId);
   const [step, setStep] = useState(0);
   const [openTeams, setOpenTeams] = useState({ A: true, B: true });
   const [format, setFormat] = useState<Format>(fmtParam === 'ODI' ? 'ODI' : fmtParam === 'Custom' ? 'Custom' : 'T20');
@@ -103,7 +105,7 @@ export function useNewMatchController() {
     flipCoin();
   };
 
-  const overs = format === 'T20' ? 20 : format === 'ODI' ? 50 : customOvers;
+  const overs = tournament?.overs ?? (format === 'T20' ? 20 : format === 'ODI' ? 50 : customOvers);
   const bowlerLimit = format === 'Custom'
     ? Math.min(overs, customBowlerLimit ?? Math.max(1, Math.ceil(overs / 5)))
     : Math.max(1, Math.ceil(overs / 5));
@@ -111,6 +113,7 @@ export function useNewMatchController() {
   const teamName = (id: string | null) => store.teams.find((t) => t.id === id)?.name ?? '';
 
   const pickTeam = (side: 'A' | 'B', id: string) => {
+    if (fixture && id !== (side === 'A' ? fixture.teamAId : fixture.teamBId)) return;
     const squad = playersOf(id)
       .slice(0, MAX_SQUAD)
       .map((p) => p.id);
@@ -126,6 +129,17 @@ export function useNewMatchController() {
     setTossWinner(null);
   };
 
+  useEffect(() => {
+    if (!tournament || !fixture) return;
+    setFormat(tournament.format);
+    setCustomOvers(tournament.overs);
+    pickTeam('A', fixture.teamAId);
+    pickTeam('B', fixture.teamBId);
+    setStep(2);
+    // Initialize once so subsequent squad selections remain editable.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tournamentId, fixtureId]);
+
   const toggle = (side: 'A' | 'B', pid: string) => {
     const [list, set] = side === 'A' ? [squadA, setSquadA] : [squadB, setSquadB];
     if (list.includes(pid)) set(list.filter((x) => x !== pid));
@@ -137,10 +151,12 @@ export function useNewMatchController() {
   const canNext = step === 0 ? true : step === 1 ? teamsReady : step === 2 ? squadsReady : true;
 
   const start = () => {
-    if (!teamA || !teamB) return;
+    if (!teamA || !teamB || !teamsReady || !squadsReady || (tournamentId && !fixture)) return;
     const winner = tossWinner ?? teamA;
     const id = store.createMatch({
-      format,
+      tournamentId,
+      fixtureId,
+      format: tournament?.format ?? format,
       overs,
       bowlerOversLimit: bowlerLimit,
       allowConsecutiveOvers: format === 'Custom' && allowConsecutiveOvers,
@@ -233,7 +249,7 @@ export function useNewMatchController() {
           {openTeams[side] ? <ChevronUp size={18} color={colors.textMuted} /> : <ChevronDown size={18} color={colors.textMuted} />}
         </Tap>
         {openTeams[side] ? <View style={{ gap: 8 }}>
-          {store.teams.map((t) => {
+          {store.teams.filter(t => !tournament || tournament.teamIds.includes(t.id)).map((t) => {
             const n = playersOf(t.id).length;
             const on = sel === t.id;
             const blocked = other === t.id;
@@ -278,6 +294,7 @@ export function useNewMatchController() {
 
   return {
     router,
+    tournament,
     colors,
     store,
     step,

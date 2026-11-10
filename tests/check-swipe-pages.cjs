@@ -22,11 +22,14 @@ const React = {
 };
 const source = fs.readFileSync('src/components/ui/SwipePages.tsx', 'utf8');
 const compiled = ts.transpileModule(source, { compilerOptions: {
-  module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ES2020,
+  module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2020,
 } }).outputText;
 const mod = { exports: {} };
 new Function('exports', 'require', 'requestAnimationFrame', 'cancelAnimationFrame', compiled)(
-  mod.exports, name => name === 'react' ? React : { View: 'View', ScrollView: 'ScrollView' },
+  mod.exports, name => name === 'react' ? React : name === 'react/jsx-runtime' ? {
+    jsx: (type, props) => React.createElement(type, props, props.children),
+    jsxs: (type, props) => React.createElement(type, props, props.children),
+  } : { View: 'View', ScrollView: 'ScrollView' },
   callback => { callback(); return 1; }, () => {},
 );
 const values = ['batting', 'bowling', 'fielding'];

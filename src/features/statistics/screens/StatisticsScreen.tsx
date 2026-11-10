@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Check, Crown, Search, SlidersHorizontal, TrendingUp, Users, X } from 'lucide-react-native';

@@ -1,6 +1,6 @@
 import { styles } from '../styles';
-import React, { useEffect } from 'react';
-import { Pressable, View } from 'react-native';
+import { useEffect } from 'react';
+import { Pressable } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import type { Palette } from '@/src/theme';
 

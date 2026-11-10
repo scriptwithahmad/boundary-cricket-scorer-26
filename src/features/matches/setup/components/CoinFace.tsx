@@ -1,5 +1,5 @@
 import type { CoinSide } from '../constants';
-import React from 'react';
+
 import { View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Crown, Shield } from 'lucide-react-native';

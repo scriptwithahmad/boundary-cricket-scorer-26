@@ -11,6 +11,11 @@ assert.equal(migrated.playSound, true);
 assert.equal(migrated.keepScreenAwake, false);
 assert.equal(migrated.recordShotDirections, true);
 assert.equal(migrated.scoringLayout, 'auto');
+assert.equal(migrated.speechVoice, 'system');
+for (const speechVoice of ['system', 'male', 'female']) {
+  assert.equal(normalizePreferences(JSON.parse(JSON.stringify({ speechVoice }))).speechVoice, speechVoice);
+}
+assert.equal(normalizePreferences({ speechVoice: 'invalid' }).speechVoice, 'system');
 const selected = { ...defaultPreferences, recordShotDirections: false, confirmWickets: false, boundaryCelebrations: false, milestoneAlerts: false, showPlayerStatistics: false, soundVolume: 0.25, scoringLayout: 'spacious' };
 assert.deepEqual(normalizePreferences(JSON.parse(JSON.stringify(selected))), selected);
 assert.equal(normalizePreferences({ soundVolume: -1 }).soundVolume, 0);

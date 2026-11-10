@@ -1,4 +1,3 @@
-import React from 'react';
 import { StyleProp, Text, ViewStyle } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { fonts, radius, useTheme } from '@/src/theme';

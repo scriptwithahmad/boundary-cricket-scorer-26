@@ -1,8 +1,8 @@
-import React from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ArrowUpRight } from 'lucide-react-native';
+import { ArrowUpRight, Trophy } from 'lucide-react-native';
+import { useStore } from '@/src/store';
 import { fonts, useTheme } from '@/src/theme';
 import { TeamBadgeIcon } from '@/src/components/cricket/TeamBadgeIcon';
 import { oversText, teamScore } from '@/src/engine/cricket';
@@ -16,6 +16,16 @@ export const fmtDate = (t: number) =>
 export function MatchCard({ match, index }: { match: Match; index?: number }) {
   const router = useRouter();
   const { colors, isDark } = useTheme();
+  const { tournaments } = useStore();
+  const tournament = tournaments?.find(t => t.id === match.tournamentId);
+  const tournamentBadge = match.tournamentId ? (
+    <View style={{ flexShrink: 1, maxWidth: 120, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primarySoft, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12 }}>
+      <Trophy size={13} color={colors.primary} />
+      <AppText variant="caption" color="primary" numberOfLines={1} style={{ fontSize: 11, fontFamily: fonts.semibold, flexShrink: 1 }}>
+        {tournament?.name ?? 'Tournament'}
+      </AppText>
+    </View>
+  ) : null;
   const live = match.status === 'live';
   const ids = [match.teamAId, match.teamBId];
   const winner = match.result?.winnerId;
@@ -45,7 +55,8 @@ export function MatchCard({ match, index }: { match: Match; index?: number }) {
                 {match.format === 'Custom' ? `${match.overs} OV` : match.format}
               </AppText>
             </View>
-            <AppText variant="caption" color="textFaint" style={{ fontSize: 10 }}>{fmtDate(match.createdAt)}</AppText>
+            <AppText variant="caption" color="textFaint" style={{ fontSize: 10, flex: 1 }}>{fmtDate(match.createdAt)}</AppText>
+            {tournamentBadge}
           </View>
           {ids.map((id) => {
             const team = match.teams[id];
@@ -99,6 +110,7 @@ export function MatchCard({ match, index }: { match: Match; index?: number }) {
             </AppText>
           </View>
         ) : null}
+        {tournamentBadge}
       </View>
       {ids.map((id) => {
         const t = match.teams[id];

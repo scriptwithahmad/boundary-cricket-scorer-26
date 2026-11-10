@@ -1,4 +1,3 @@
-import React from 'react';
 import { Mail, MessageCircle } from 'lucide-react-native';
 import { AppText, Button, Card } from '@/src/components/ui';
 import type { useSettingsController } from '../hooks/useSettingsController';

@@ -1,4 +1,3 @@
-import React from 'react';
 import { View } from 'react-native';
 import { AppText, Button, Sheet } from '@/src/components/ui';
 import { PlayerRow } from '@/src/features/players/components/PlayerRow';

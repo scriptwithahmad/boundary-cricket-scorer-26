@@ -1,4 +1,3 @@
-import React from 'react';
 import { TextStyle } from 'react-native';
 import { fonts } from '@/src/theme';
 import type { Variant } from './textTypes';

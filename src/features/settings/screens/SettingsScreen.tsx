@@ -1,4 +1,3 @@
-import React from 'react';
 import { Screen, ScreenHeader, SectionHeader } from '@/src/components/ui';
 import { useSettingsController } from '../hooks/useSettingsController';
 import { AppColorPicker } from '../components/AppColorPicker';

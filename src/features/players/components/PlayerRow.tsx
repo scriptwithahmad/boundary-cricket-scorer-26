@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useTheme } from '@/src/theme';
 import { TeamBadgeIcon } from '@/src/components/cricket/TeamBadgeIcon';

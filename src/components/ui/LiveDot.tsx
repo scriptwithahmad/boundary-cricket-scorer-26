@@ -1,5 +1,4 @@
-import React, { useEffect } from 'react';
-import { View } from 'react-native';
+import { useEffect } from 'react';
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { useTheme } from '@/src/theme';
 

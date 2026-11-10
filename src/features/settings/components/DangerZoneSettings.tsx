@@ -1,4 +1,3 @@
-import React from 'react';
 import { View } from 'react-native';
 import { Trash2 } from 'lucide-react-native';
 import { AppText, Button, Card } from '@/src/components/ui';

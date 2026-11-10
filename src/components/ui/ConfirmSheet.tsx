@@ -1,4 +1,3 @@
-import React from 'react';
 import { AppText } from './AppText';
 import { Button } from './Button';
 import { Sheet } from './Sheet';

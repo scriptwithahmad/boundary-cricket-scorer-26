@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Check, Crown, ChevronRight, Pencil, Plus, Swords, Trash2, UserPlus } from 'lucide-react-native';

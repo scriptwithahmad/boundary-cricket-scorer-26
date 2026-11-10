@@ -1,4 +1,3 @@
-import React from 'react';
 import { View } from 'react-native';
 import { Download, Upload } from 'lucide-react-native';
 import { AppText, Button, Card } from '@/src/components/ui';
@@ -23,7 +22,7 @@ export function DataSettings({ controller }: { controller: Props }) {
       ))}
     </View>
     <AppText variant="caption" color="textMuted">
-      Export your teams, players and matches to a JSON file, or import a backup to replace the data on this device.
+      Export your teams, players, tournaments and matches to a JSON file, or import a backup to replace the data on this device.
     </AppText>
     <Button label="Export game data" icon={Download} onPress={exportData} />
     <Button label="Import game data" icon={Upload} variant="secondary" onPress={importData} />

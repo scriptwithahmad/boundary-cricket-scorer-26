@@ -94,7 +94,7 @@ function Chart({ series, bars = false }: { series: Series[]; bars?: boolean }) {
   );
 }
 
-function inningsPoints(innings: Innings, overs: OverSummary[]) {
+function inningsPoints(overs: OverSummary[]) {
   const cumulative: Point[] = [];
   const rates: Point[] = [];
   let runs = 0;
@@ -143,7 +143,7 @@ function ComparisonAnalytics({ match }: { match: Match }) {
   const teams = Object.entries(match.teams).map(([id, team], index) => {
     const innings = match.innings.find((inn) => inn.battingTeamId === id);
     const overs = innings ? makeOverSummaries(innings) : [];
-    const points = innings ? inningsPoints(innings, overs) : null;
+    const points = innings ? inningsPoints(overs) : null;
     return {
       id, name: team.short, color: index === 0 ? colors.primary : colors.six, innings,
       data: !points ? [] : tab === 'cumulative' ? points.cumulative : tab === 'rate' ? points.rates : overs.map((over) => ({ x: over.over + 1, y: over.runs }))
@@ -292,7 +292,7 @@ export function MatchInsightsSheet({
   const innings = match.innings[Number(inningsIndex)];
   const summaries = useMemo(() => (innings ? makeOverSummaries(innings) : []), [innings]);
   const partnershipList = useMemo(() => (innings ? makePartnerships(innings) : []), [innings]);
-  const points = useMemo(() => (innings ? inningsPoints(innings, summaries) : null), [innings, summaries]);
+  const points = useMemo(() => (innings ? inningsPoints(summaries) : null), [innings, summaries]);
   const inningsOptions = match.innings.map((inn, index) => ({
     label: match.teams[inn.battingTeamId]?.short ?? `Innings ${index + 1}`,
     value: String(index),

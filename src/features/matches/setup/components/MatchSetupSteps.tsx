@@ -2,8 +2,7 @@ import { FormatStep } from './FormatStep';
 import { TeamsStep } from './TeamsStep';
 import { SquadsStep } from './SquadsStep';
 import { TossStep } from './TossStep';
-import React from 'react';
-import { View } from 'react-native';
+
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import type { useNewMatchController } from '../hooks/useNewMatchController';

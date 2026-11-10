@@ -1,4 +1,3 @@
-import React from 'react';
 import { View } from 'react-native';
 import { Trophy } from 'lucide-react-native';
 import { AppText, Button, Sheet } from '@/src/components/ui';

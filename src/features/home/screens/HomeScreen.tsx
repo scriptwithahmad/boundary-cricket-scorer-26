@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useNavigation, useRouter } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { ChevronRight, Play, Plus, Settings, Swords, Zap, Flag } from 'lucide-react-native';
+import { ChevronRight, Play, Plus, Settings, Swords, Zap, Flag, Trophy } from 'lucide-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppText, Button, Card, IconButton, Screen, SectionHeader, Tap } from '@/src/components/ui';
 import { MatchCard } from '@/src/features/matches/components/MatchCard';
@@ -155,7 +155,22 @@ export default function Home() {
       </Animated.View>
 
       {/* Quick formats */}
-      <SectionHeader title="New match" />
+      <SectionHeader
+        title="New match"
+        action={
+          <Tap
+            onPress={() => router.push('/tournaments' as any)}
+            accessibilityLabel="Tournaments"
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 }}
+          >
+            <Trophy size={16} color={colors.primary} />
+            <AppText variant="caption" color="primary" style={{ fontFamily: fonts.bold }}>
+              Tournaments
+            </AppText>
+            <ChevronRight size={16} color={colors.primary} />
+          </Tap>
+        }
+      />
       <View style={{ flexDirection: 'row', gap: 12 }}>
         {[
           { f: 'T20', sub: '20 overs', icon: Zap },

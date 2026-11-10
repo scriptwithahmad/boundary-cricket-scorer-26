@@ -1,11 +1,10 @@
-import React from 'react';
 import { MatchInsightsSheet } from '@/src/features/matches/components/MatchInsightsSheet';
 import type { useScoringController } from '../hooks/useScoringController';
 
-type Props = Pick<NonNullable<ReturnType<typeof useScoringController>>, 'id' | 'router' | 'match' | 'insightsOpen' | 'setInsightsOpen' | 'm'>;
+type Props = Pick<NonNullable<ReturnType<typeof useScoringController>>, 'router' | 'insightsOpen' | 'setInsightsOpen' | 'm'>;
 
 export function ScoringInsights({ controller }: { controller: Props }) {
-  const { id, router, match, insightsOpen, setInsightsOpen, m } = controller;
+  const { router, insightsOpen, setInsightsOpen, m } = controller;
   return (<MatchInsightsSheet
     match={m}
     visible={insightsOpen}

@@ -1,4 +1,3 @@
-import React from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Check, RotateCw } from 'lucide-react-native';

@@ -1,4 +1,3 @@
-import React from 'react';
 import { View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated from 'react-native-reanimated';
@@ -7,10 +6,10 @@ import { oversText } from '@/src/engine/cricket';
 import type { useScoringController } from '../hooks/useScoringController';
 import { styles } from '../constants';
 
-type Props = Pick<NonNullable<ReturnType<typeof useScoringController>>, 'colors' | 'compact' | 'inn' | 't' | 'pop' | 'm' | 'batTeam' | 'name' | 'crr' | 'ballsLeft' | 'need2' | 'rrr'>;
+type Props = Pick<NonNullable<ReturnType<typeof useScoringController>>, 'colors' | 'compact' | 'inn' | 't' | 'pop' | 'm' | 'batTeam' | 'crr' | 'ballsLeft' | 'need2' | 'rrr'>;
 
 export function Scoreboard({ controller }: { controller: Props }) {
-  const { colors, compact, inn, t, pop, m, batTeam, name, crr, ballsLeft, need2, rrr } = controller;
+  const { colors, compact, inn, t, pop, m, batTeam, crr, ballsLeft, need2, rrr } = controller;
   return (<LinearGradient colors={[colors.heroA, colors.heroB]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.board, compact && { padding: 14, gap: 4, borderRadius: 22 }]}>
     <View style={[styles.ring, { width: 220, height: 220, right: -80, top: -90 }]} />
     <View style={[styles.ring, { width: 120, height: 120, right: -20, top: -30 }]} />

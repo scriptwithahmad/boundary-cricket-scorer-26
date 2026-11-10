@@ -1,5 +1,3 @@
-import React from 'react';
-import { View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { AppText } from '@/src/components/ui';
 import { fonts, useTheme } from '@/src/theme';

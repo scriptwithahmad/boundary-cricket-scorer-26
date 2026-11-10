@@ -1,4 +1,3 @@
-import React from 'react';
 import { Text, View } from 'react-native';
 import { fonts, useTheme } from '@/src/theme';
 import { Tap } from './Tap';

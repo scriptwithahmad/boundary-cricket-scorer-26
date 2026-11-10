@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Alert, Linking, Platform } from 'react-native';
 import { Directory, File } from 'expo-file-system';
 import { useStore } from '@/src/store';
@@ -28,6 +28,7 @@ export function useSettingsController() {
       teams: store.teams,
       players: store.players,
       matches: store.matches,
+      tournaments: store.tournaments ?? [],
     };
     const backup: Backup = { version: 1, exportedAt: new Date().toISOString(), data };
     const content = JSON.stringify(backup, null, 2);

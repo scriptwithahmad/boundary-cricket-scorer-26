@@ -1,4 +1,3 @@
-import React from 'react';
 import { ConfirmSheet } from '@/src/components/ui';
 import type { useSettingsController } from '../hooks/useSettingsController';
 
@@ -9,7 +8,7 @@ export function ResetDataConfirmation({ controller }: { controller: Props }) {
   return (<ConfirmSheet
     visible={confirmReset}
     title="Erase all game data?"
-    message="All teams, players, matches and statistics stored on this device will be deleted permanently."
+    message="All teams, players, tournaments, matches and statistics stored on this device will be deleted permanently."
     confirmLabel="Erase everything"
     onCancel={() => setConfirmReset(false)}
     onConfirm={() => {

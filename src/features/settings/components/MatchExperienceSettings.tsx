@@ -1,9 +1,9 @@
-import React from 'react';
 import { View } from 'react-native';
 import { AppText, Card } from '@/src/components/ui';
 import type { useSettingsController } from '../hooks/useSettingsController';
 import { IOSSwitch } from './IOSSwitch';
 import { styles } from '../styles';
+import { SpeechVoicePreference } from './SpeechVoicePreference';
 
 type Props = Pick<ReturnType<typeof useSettingsController>, 'colors' | 'store'>;
 
@@ -54,5 +54,7 @@ export function MatchExperienceSettings({ controller }: { controller: Props }) {
         colors={colors}
       />
     </View>
+    <View style={[styles.preferenceDivider, { backgroundColor: colors.border }]} />
+    <SpeechVoicePreference />
   </Card>);
 }

@@ -1,13 +1,12 @@
-import React from 'react';
 import { View } from 'react-native';
 import { AppText, Button, Chip, Sheet } from '@/src/components/ui';
 import { WICKET_LABEL } from '@/src/engine/cricket';
 import type { useScoringController } from '../hooks/useScoringController';
 
-type Props = Pick<NonNullable<ReturnType<typeof useScoringController>>, 'store' | 'inn' | 'extra' | 'wicketOpen' | 'setWicketOpen' | 'wKind' | 'setWKind' | 'wOut' | 'setWOut' | 'wFielder' | 'setWFielder' | 'wRuns' | 'setWRuns' | 'dismissalConfirmation' | 'setDismissalConfirmation' | 'striker' | 'nonStriker' | 'name' | 'kinds' | 'confirmWicket' | 'bowlers' | 'hint'>;
+type Props = Pick<NonNullable<ReturnType<typeof useScoringController>>, 'store' | 'inn' | 'extra' | 'wicketOpen' | 'setWicketOpen' | 'wKind' | 'setWKind' | 'wOut' | 'setWOut' | 'wFielder' | 'setWFielder' | 'wRuns' | 'setWRuns' | 'dismissalConfirmation' | 'setDismissalConfirmation' | 'name' | 'kinds' | 'confirmWicket' | 'bowlers' | 'hint'>;
 
 export function WicketSheet({ controller }: { controller: Props }) {
-  const { store, inn, extra, wicketOpen, setWicketOpen, wKind, setWKind, wOut, setWOut, wFielder, setWFielder, wRuns, setWRuns, dismissalConfirmation, setDismissalConfirmation, striker, nonStriker, name, kinds, confirmWicket, bowlers, hint } = controller;
+  const { store, inn, extra, wicketOpen, setWicketOpen, wKind, setWKind, wOut, setWOut, wFielder, setWFielder, wRuns, setWRuns, dismissalConfirmation, setDismissalConfirmation, name, kinds, confirmWicket, bowlers, hint } = controller;
   return (<Sheet
     visible={wicketOpen && dismissalConfirmation === null}
     onClose={() => setWicketOpen(false)}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { AppText, Button, Card, Sheet, Tap } from '@/src/components/ui';
 import { battingCard, bowlingCard, economy, oversText, strikeRate } from '@/src/engine/cricket';
@@ -7,7 +7,7 @@ import type { useScoringController } from '../hooks/useScoringController';
 import { cols } from '../constants';
 import { styles } from '../constants';
 
-type Props = Pick<NonNullable<ReturnType<typeof useScoringController>>, 'id' | 'colors' | 'store' | 'compact' | 'inn' | 'bowlTeam' | 'striker' | 'nonStriker' | 'bowlerStat' | 'name' | 'hasPlayedBall' | 'canChangeBowler' | 'openPlayerPicker' | 'live'>;
+type Props = Pick<NonNullable<ReturnType<typeof useScoringController>>, 'colors' | 'store' | 'compact' | 'inn' | 'bowlTeam' | 'striker' | 'nonStriker' | 'bowlerStat' | 'name' | 'hasPlayedBall' | 'canChangeBowler' | 'openPlayerPicker' | 'live'>;
 
 function StatisticsTable({ rows, borderColor }: { rows: [string, string | number][]; borderColor: string }) {
   return <View style={{ borderWidth: 1, borderColor, borderRadius: 12, overflow: 'hidden' }}>
@@ -23,7 +23,7 @@ function StatisticsTable({ rows, borderColor }: { rows: [string, string | number
 }
 
 export function CreaseTable({ controller }: { controller: Props }) {
-  const { id, colors, store, compact, inn, bowlTeam, striker, nonStriker, bowlerStat, name, hasPlayedBall, canChangeBowler, openPlayerPicker, live } = controller;
+  const { colors, store, compact, inn, bowlTeam, striker, nonStriker, bowlerStat, name, hasPlayedBall, canChangeBowler, openPlayerPicker, live } = controller;
   const [detail, setDetail] = useState<{ id: string; kind: 'batting' | 'bowling' } | null>(null);
   const batting = detail?.kind === 'batting' ? battingCard(inn).find(s => s.id === detail.id) : undefined;
   const bowling = detail?.kind === 'bowling' ? bowlingCard(inn).find(s => s.id === detail.id) : undefined;

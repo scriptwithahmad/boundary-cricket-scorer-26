@@ -1,4 +1,3 @@
-import React from 'react';
 import { View } from 'react-native';
 
 import { AppText, Card, Chip, Stepper, Tap } from '@/src/components/ui';

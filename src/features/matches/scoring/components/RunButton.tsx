@@ -1,4 +1,3 @@
-import React from 'react';
 import { AppText, Tap } from '@/src/components/ui';
 import { fonts, useTheme } from '@/src/theme';
 

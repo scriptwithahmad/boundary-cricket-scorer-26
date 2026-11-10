@@ -1,4 +1,3 @@
-import React from 'react';
 import { Tabs } from 'expo-router';
 import { TabIcon } from "@/src/features/navigation/components/TabIcon";
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

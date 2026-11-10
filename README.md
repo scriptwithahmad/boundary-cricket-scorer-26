@@ -1,5 +1,21 @@
 # Boundary
 
+## Tournaments
+
+Open **Tournaments** on Home to see your tournaments. Tap **Create tournament**,
+enter a tournament name, choose T20, ODI or custom
+overs, and select at least two existing teams. Creating the tournament generates
+one fixture for every pair of teams. Each team needs at least two players to play.
+Use **Play match** on a fixture to select squads, conduct the toss and score;
+live fixtures can be resumed and completed fixtures open their scorecards.
+
+The points table updates from completed tournament matches: two points per win
+and one per tie. Teams with equal points share a rank. Tournaments are saved on
+the device and included in game data exports and imports.
+Use the trash icon on the tournament list or detail screen to delete a tournament
+after confirming. Its fixtures are removed; recorded matches, teams and players
+are kept.
+
 ## Project structure
 
 ```text

@@ -1,4 +1,3 @@
-import React from 'react';
 import { View } from 'react-native';
 import { AppText, Tap } from '@/src/components/ui';
 import { Avatar } from '@/src/components/cricket/Avatar';

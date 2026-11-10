@@ -1,11 +1,10 @@
-import React from 'react';
 import { ConfirmSheet } from '@/src/components/ui';
 import type { useScoringController } from '../hooks/useScoringController';
 
-type Props = Pick<NonNullable<ReturnType<typeof useScoringController>>, 'id' | 'store' | 'confirmEnd' | 'setConfirmEnd' | 'm'>;
+type Props = Pick<NonNullable<ReturnType<typeof useScoringController>>, 'store' | 'confirmEnd' | 'setConfirmEnd' | 'm'>;
 
 export function EndInningsConfirmation({ controller }: { controller: Props }) {
-  const { id, store, confirmEnd, setConfirmEnd, m } = controller;
+  const { store, confirmEnd, setConfirmEnd, m } = controller;
   return (<ConfirmSheet
     visible={confirmEnd}
     title="End this innings?"

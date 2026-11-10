@@ -1,4 +1,3 @@
-import React from 'react';
 import type { AppData, Match, Player, Team } from '@/src/types';
 
 export type Backup = { version: 1; exportedAt: string; data: AppData };
@@ -54,6 +53,18 @@ export function isMatch(value: unknown): value is Match {
   );
 }
 
+function isTournament(t: unknown): boolean {
+  if (!isRecord(t) || typeof t.id !== 'string' || typeof t.name !== 'string' || typeof t.createdAt !== 'number' ||
+    !['T20', 'ODI', 'Custom'].includes(String(t.format)) || typeof t.overs !== 'number' ||
+    !Number.isInteger(t.overs) || t.overs < 1 || t.overs > 50 || !Array.isArray(t.teamIds) ||
+    t.teamIds.length < 2 || !t.teamIds.every(id => typeof id === 'string') ||
+    new Set(t.teamIds).size !== t.teamIds.length || !Array.isArray(t.fixtures)) return false;
+  const ids = t.teamIds;
+  return t.fixtures.every(f => isRecord(f) && typeof f.id === 'string' &&
+    typeof f.teamAId === 'string' && typeof f.teamBId === 'string' && f.teamAId !== f.teamBId &&
+    ids.includes(f.teamAId) && ids.includes(f.teamBId));
+}
+
 export function parseBackup(text: string): AppData {
   let backup: unknown;
   try {
@@ -71,7 +82,8 @@ export function parseBackup(text: string): AppData {
     !Array.isArray(backup.data.matches) ||
     !backup.data.teams.every(isTeam) ||
     !backup.data.players.every(isPlayer) ||
-    !backup.data.matches.every(isMatch)
+    !backup.data.matches.every(isMatch) ||
+    (backup.data.tournaments !== undefined && (!Array.isArray(backup.data.tournaments) || !backup.data.tournaments.every(isTournament)))
   ) {
     throw new Error('This file is not a valid Boundary game data backup.');
   }
@@ -86,6 +98,7 @@ export function parseBackup(text: string): AppData {
     teams,
     players,
     matches: backup.data.matches,
+    tournaments: (backup.data.tournaments ?? []) as NonNullable<AppData['tournaments']>,
   };
 }
 

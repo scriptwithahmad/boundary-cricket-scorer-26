@@ -1,43 +1,19 @@
-import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { removeTournament, roundRobinFixtures } from '../engine/tournaments';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { assignCaptains } from './captains';
 import { defaultPreferences, normalizePreferences, type AppPreferences } from './preferences';
-import type {
-  AppData,
-  Match,
-  NewMatchConfig,
-  Player,
-  Role,
-  Team,
-} from '../types';
-import {
-  applyBall,
-  BallInput,
-  careerStats,
-  Career,
-  createMatch as buildMatch,
-  endInnings,
-  setCrease,
-  setPlayerOfMatch as choosePlayerOfMatch,
-  startNextInnings,
-  swapStrike,
-  uid,
-  undoBall,
-} from '../engine/cricket';
+import type { AppData, Match, NewMatchConfig, Player, Role, Team, Tournament } from '../types';
+import { applyBall, BallInput, careerStats, Career, createMatch as buildMatch, endInnings, setCrease, setPlayerOfMatch as choosePlayerOfMatch, startNextInnings, swapStrike, uid, undoBall } from '../engine/cricket';
 import { darkColors } from '../theme';
 
 const KEY = 'boundary:data:v1';
 const PREFERENCES_KEY = 'boundary:preferences:v1';
 
 interface StoreApi extends AppData, AppPreferences {
+  deleteTournament: (id: string) => void;
+  createTournament: (name: string, teamIds: string[], format: Tournament['format'], overs: number) => string;
   setMatchPreferences: (patch: Partial<AppPreferences>) => void;
   careers: Record<string, Career>;
   keepScreenAwake: boolean;
@@ -90,7 +66,7 @@ interface StoreApi extends AppData, AppPreferences {
 }
 
 const Ctx = createContext<StoreApi | null>(null);
-const empty: AppData = { teams: [], players: [], matches: [] };
+const empty: AppData = { teams: [], players: [], matches: [], tournaments: [] };
 
 export const makeShort = (name: string) => {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -167,6 +143,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             teams: p.teams ?? [],
             players: p.players ?? [],
             matches: p.matches ?? [],
+            tournaments: p.tournaments ?? [],
           });
         } catch {}
       })
@@ -213,6 +190,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }));
     return {
       ...data,
+      deleteTournament: (id) => setData(d => removeTournament(d, id)),
+      createTournament: (name, teamIds, format, overs) => {
+        const ids = [...new Set(teamIds)].filter(id => ref.current.teams.some(t => t.id === id));
+        if (!name.trim() || ids.length < 2 || !Number.isInteger(overs) || overs < 1 || overs > 50) throw new Error('Enter a name, at least two teams, and 1-50 overs.');
+        const id = uid();
+        const fixtures = roundRobinFixtures(ids, uid);
+        setData(d => ({ ...d, tournaments: [...(d.tournaments ?? []), { id, name: name.trim(), teamIds: ids, format, overs, createdAt: Date.now(), fixtures }] }));
+        return id;
+      },
       careers,
       ...preferences,
       setMatchPreferences: (patch) => setPreferences((current) => normalizePreferences({ ...current, ...patch })),
@@ -283,6 +269,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           return { ...d, teams, players };
         }),
       createMatch: (cfg) => {
+        if (cfg.tournamentId) {
+          const tournament = ref.current.tournaments?.find(t => t.id === cfg.tournamentId);
+          const fixture = tournament?.fixtures.find(f => f.id === cfg.fixtureId);
+          if (!tournament || !fixture || fixture.teamAId !== cfg.teamAId || fixture.teamBId !== cfg.teamBId) throw new Error('Invalid tournament fixture.');
+          const existing = ref.current.matches.find(m => m.tournamentId === tournament.id && m.fixtureId === fixture.id);
+          if (existing) return existing.id;
+          cfg = { ...cfg, format: tournament.format, overs: tournament.overs };
+        }
         const m = buildMatch(cfg, ref.current.teams, ref.current.players);
         setData((d) => ({ ...d, matches: [m, ...d.matches] }));
         return m.id;

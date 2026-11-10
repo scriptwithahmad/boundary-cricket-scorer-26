@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { TEAM_COLORS, useTheme } from '@/src/theme';
 import { AppText, Tap } from '@/src/components/ui';

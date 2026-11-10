@@ -1,4 +1,3 @@
-import React from 'react';
 import { View } from 'react-native';
 
 import { Swords, Users } from 'lucide-react-native';

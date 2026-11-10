@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { TextInput, TextInputProps, View } from 'react-native';
 import { fonts, useTheme } from '@/src/theme';
 import { AppText } from './AppText';

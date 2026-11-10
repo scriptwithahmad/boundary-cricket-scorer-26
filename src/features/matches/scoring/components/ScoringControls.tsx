@@ -1,4 +1,3 @@
-import React from 'react';
 import { View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { ArrowLeftRight, ClipboardList, Flag, MoreVertical, Trophy, Undo2, UserPlus } from 'lucide-react-native';
@@ -8,10 +7,10 @@ import type { useScoringController } from '../hooks/useScoringController';
 import { styles } from '../constants';
 import { RunButton } from './RunButton';
 
-type Props = Pick<NonNullable<ReturnType<typeof useScoringController>>, 'id' | 'router' | 'colors' | 'store' | 'compact' | 'inn' | 't' | 'need' | 'extra' | 'setExtra' | 'setConfirmEnd' | 'm' | 'batTeam' | 'bowlTeam' | 'name' | 'openPlayerPicker' | 'live' | 'live1Done' | 'onRun' | 'openWicket' | 'openRare' | 'extrasOptions' | 'hint'>;
+type Props = Pick<NonNullable<ReturnType<typeof useScoringController>>, 'router' | 'colors' | 'store' | 'compact' | 'inn' | 't' | 'need' | 'extra' | 'setExtra' | 'setConfirmEnd' | 'm' | 'batTeam' | 'bowlTeam' | 'openPlayerPicker' | 'live' | 'live1Done' | 'onRun' | 'openWicket' | 'openRare' | 'extrasOptions' | 'hint'>;
 
 export function ScoringControls({ controller }: { controller: Props }) {
-  const { id, router, colors, store, compact, inn, t, need, extra, setExtra, setConfirmEnd, m, batTeam, bowlTeam, name, openPlayerPicker, live, live1Done, onRun, openWicket, openRare, extrasOptions, hint } = controller;
+  const { router, colors, store, compact, inn, t, need, extra, setExtra, setConfirmEnd, m, batTeam, bowlTeam, openPlayerPicker, live, live1Done, onRun, openWicket, openRare, extrasOptions, hint } = controller;
   return (<View style={{ marginTop: live && inn.status === 'live' ? 'auto' : 0 }}>
     <Animated.View entering={FadeInDown.duration(300)} style={{ marginTop: compact ? 12 : 24, gap: compact ? 8 : 12 }}>
       {!live ? (
