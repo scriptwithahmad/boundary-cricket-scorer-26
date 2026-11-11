@@ -3,14 +3,35 @@ import { View } from 'react-native';
 import { Check, Coins, RotateCw } from 'lucide-react-native';
 import { AppText, Button, Card, Tap } from '@/src/components/ui';
 import { Avatar } from '@/src/components/cricket/Avatar';
+import { headToHead } from '@/src/engine/teamRecord';
 import type { useNewMatchController } from '../hooks/useNewMatchController';
 
 type Props = Pick<ReturnType<typeof useNewMatchController>, 'colors' | 'store' | 'step' | 'format' | 'allowConsecutiveOvers' | 'teamA' | 'teamB' | 'tossWinner' | 'setTossWinner' | 'decision' | 'setDecision' | 'openCoinSheet' | 'overs' | 'bowlerLimit' | 'teamName'>;
 
 export function TossStep({ controller }: { controller: Props }) {
   const { colors, store, step, format, allowConsecutiveOvers, teamA, teamB, tossWinner, setTossWinner, decision, setDecision, openCoinSheet, overs, bowlerLimit, teamName } = controller;
+  const record = headToHead(teamA ?? '', teamB ?? '', store.matches);
   return (step === 3 && teamA && teamB ? (
     <View style={{ gap: 16 }}>
+      <Card style={{ gap: 12 }}>
+        <AppText variant="label" color="textMuted">Head to Head</AppText>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          {[teamA, teamB].map((id, index) => {
+            const team = store.teams.find(t => t.id === id)!;
+            return <View key={id} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
+              <Avatar name={team.short} color={team.color} badge={team.badge} size={36} />
+              <AppText variant="bodyStrong" style={{ textAlign: 'center' }}>{team.name}</AppText>
+              <AppText variant="heading">{index === 0 ? record.wins : record.losses}</AppText>
+              <AppText variant="caption" color="textMuted">Wins</AppText>
+            </View>;
+          })}
+        </View>
+        <AppText variant="caption" color="textMuted" style={{ textAlign: 'center' }}>
+          {record.total === 0
+            ? 'First meeting between these teams'
+            : `${record.completed} completed · ${record.draws} tied${record.total > record.completed ? ` · ${record.total - record.completed} live` : ''}`}
+        </AppText>
+      </Card>
       <Card style={{ gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>

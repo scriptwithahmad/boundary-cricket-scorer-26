@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { battingCard, bowlingCard, dismissalText, economy, fallOfWickets, oversText, strikeRate, totals } from '@/src/engine/cricket';
+import { battingCard, bowlingCard, dismissalText, economy, fallOfWickets, inningsOvers, oversText, strikeRate, totals } from '@/src/engine/cricket';
 import type { Match } from '@/src/types';
 import { AppText, Card } from '@/src/components/ui';
 import { useTheme } from '@/src/theme';
@@ -61,6 +61,16 @@ export function InningsScorecard({ match, inningsIndex }: { match: Match; inning
             </AppText>
           </AppText>
         </View>
+
+        <AppText variant="caption" color="textMuted">
+          Allocation: {inningsOvers(match, inn)} overs{inn.target !== undefined ? ` · ${inn.targetMethod === 'DLS' ? 'DLS target' : 'Target'}: ${inn.target}` : ''}
+          {inn.dlsStopped ? ` · Play ended at DLS par ${inn.target! - 1}` : ''}
+        </AppText>
+        {(match.revisions ?? []).filter(r => r.inningsIndex === inningsIndex).map((revision, index) => (
+          <AppText key={index} variant="caption" color="textMuted">
+            {revision.method === 'DLS' ? 'DLS' : 'Overs revised'} at {oversText(revision.legalBalls)} overs ({revision.runs}/{revision.wickets}): {revision.previousOvers} to {revision.overs} overs{revision.target !== undefined ? ` · ${revision.stopped ? `par ${revision.target - 1}` : `target ${revision.target}`}` : ''}. {revision.reason}
+          </AppText>
+        ))}
 
         <View>
           <Row head>

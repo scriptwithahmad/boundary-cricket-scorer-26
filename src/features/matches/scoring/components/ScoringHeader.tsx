@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { ClipboardList, MoreHorizontal } from 'lucide-react-native';
 import { IconButton, ScreenHeader } from '@/src/components/ui';
+import { inningsOvers } from '@/src/engine/cricket';
 import type { useScoringController } from '../hooks/useScoringController';
 
 type Props = Pick<NonNullable<ReturnType<typeof useScoringController>>, 'router' | 'setInsightsOpen' | 'm' | 'inningsNo'>;
@@ -9,7 +10,7 @@ export function ScoringHeader({ controller }: { controller: Props }) {
   const { router, setInsightsOpen, m, inningsNo } = controller;
   return (<ScreenHeader
     title={`${m.teams[m.teamAId].short} v ${m.teams[m.teamBId].short}`}
-    subtitle={`${m.format === 'Custom' ? `${m.overs} overs` : m.format} · ${inningsNo === 1 ? '1st' : '2nd'} innings`}
+    subtitle={`${m.revisions?.length || m.format === 'Custom' ? `${inningsOvers(m)} overs` : m.format} · ${inningsNo === 1 ? '1st' : '2nd'} innings`}
     back
     right={
       <View style={{ flexDirection: 'row', gap: 8 }}>

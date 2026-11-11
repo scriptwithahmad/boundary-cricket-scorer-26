@@ -1,13 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
-import { BarChart3, ChevronLeft, ChevronDown, ChevronUp, Check, Handshake, ListOrdered, LogOut } from 'lucide-react-native';
+import { BarChart3, ChevronLeft, ChevronDown, ChevronUp, Check, CloudRain, Handshake, ListOrdered, LogOut, Timer } from 'lucide-react-native';
+import { MatchRevisionForm } from './MatchRevisionForm';
 import { ballRuns, totals, WICKET_LABEL } from '@/src/engine/cricket';
 import type { Ball, Innings, Match } from '@/src/types';
 import { AppText, Card, Segmented, Sheet, Tap } from '@/src/components/ui';
 import { useTheme } from '@/src/theme';
 
-type Page = 'menu' | 'analytics' | 'deliveries' | 'partnerships';
+type Page = 'menu' | 'analytics' | 'deliveries' | 'partnerships' | 'overs' | 'dls';
 type ChartTab = 'cumulative' | 'perOver' | 'rate';
 type OverSummary = { over: number; balls: Ball[]; runs: number; legal: number };
 type Point = { x: number; y: number };
@@ -298,7 +299,7 @@ export function MatchInsightsSheet({
     value: String(index),
   }));
   const pageTitle =
-    page === 'analytics' ? 'Graphs & Analytics' : page === 'deliveries' ? 'Over details' : page === 'partnerships' ? 'Batting partnerships' : 'Match insights';
+    page === 'overs' ? 'Edit overs' : page === 'dls' ? 'DLS method' : page === 'analytics' ? 'Graphs & Analytics' : page === 'deliveries' ? 'Over details' : page === 'partnerships' ? 'Batting partnerships' : 'Match insights';
 
   const selectPage = (nextPage: Page) => setPage(nextPage);
   const returnToMenu = () => setPage('menu');
@@ -308,7 +309,7 @@ export function MatchInsightsSheet({
       visible={visible}
       onClose={onClose}
       title={pageTitle}
-      subtitle={page === 'menu' ? 'Match options' : page === 'analytics' ? 'Both teams, one view' : page === 'partnerships' ? 'Every stand, at a glance' : 'Choose an innings to review'}
+      subtitle={page === 'overs' || page === 'dls' ? 'Revise the current match' : page === 'menu' ? 'Match options' : page === 'analytics' ? 'Both teams, one view' : page === 'partnerships' ? 'Every stand, at a glance' : 'Choose an innings to review'}
     >
       {page === 'menu' ? (
         <View style={{ gap: 10 }}>
@@ -330,6 +331,10 @@ export function MatchInsightsSheet({
             description="Runs and balls for each pair"
             onPress={() => selectPage('partnerships')}
           />
+          {match.status === 'live' ? <>
+            <MenuOption icon={Timer} title="Edit overs" description="Revise overs after rain, delays or other changes" onPress={() => selectPage('overs')} />
+            <MenuOption icon={CloudRain} title="DLS method" description="Apply an official revised target or par score" onPress={() => selectPage('dls')} />
+          </> : null}
           <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 4 }} />
           <MenuOption
             icon={LogOut}
@@ -349,10 +354,12 @@ export function MatchInsightsSheet({
             <ChevronLeft size={17} color={colors.primary} />
             <AppText variant="caption" color="primary">Match options</AppText>
           </Tap>
-          {page !== 'analytics' && inningsOptions.length > 1 ? (
+          {page !== 'analytics' && page !== 'overs' && page !== 'dls' && inningsOptions.length > 1 ? (
             <Segmented options={inningsOptions} value={inningsIndex} onChange={setInningsIndex} />
           ) : null}
-          {page === 'analytics' ? (
+          {page === 'overs' || page === 'dls' ? (
+            <MatchRevisionForm key={`${match.id}-${page}`} match={match} dls={page === 'dls'} onSaved={onClose} onEditOvers={() => setPage('overs')} />
+          ) : page === 'analytics' ? (
             <ComparisonAnalytics key={match.id} match={match} />
           ) : !innings || !points ? (
             <AppText variant="caption" color="textMuted">No innings data available yet.</AppText>

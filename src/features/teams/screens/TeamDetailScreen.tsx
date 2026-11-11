@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Check, Crown, ChevronRight, Pencil, Plus, Swords, Trash2, UserPlus } from 'lucide-react-native';
-import { AppText, Badge, Button, Card, Chip, ConfirmSheet, EmptyState, Field, IconButton, Screen, ScreenHeader, SectionHeader, Sheet } from '@/src/components/ui';
+import { AppText, Badge, Button, Card, Chip, ConfirmSheet, EmptyState, Field, IconButton, Screen, ScreenHeader, SectionHeader, Segmented, Sheet } from '@/src/components/ui';
 import { Avatar } from '@/src/components/cricket/Avatar';
 import { PlayerRow } from '@/src/features/players/components/PlayerRow';
 import { PlayerPhotoEditor } from '@/src/features/players/components/PlayerPhotoEditor';
-import { ColorPicker } from '@/src/features/teams/components/ColorPicker';
-import { TeamBadgePicker } from '@/src/features/teams/components/TeamBadgePicker';
+import { TeamAppearancePicker } from '@/src/features/teams/components/TeamAppearancePicker';
+import { HeadToHead } from '@/src/features/teams/components/HeadToHead';
 import type { TeamBadge } from '@/src/types/teamBadge';
 import { useStore, makeShort } from '@/src/store';
 import { ROLES, Role } from '@/src/types';
@@ -23,6 +23,7 @@ export default function TeamDetail() {
     .sort((a, b) => Number(b.id === team?.captainId) - Number(a.id === team?.captainId));
 
   const [playerOpen, setPlayerOpen] = useState(false);
+  const [teamTab, setTeamTab] = useState<'head-to-head' | 'meetings' | 'squad'>('squad');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [pName, setPName] = useState('');
   const [pRole, setPRole] = useState<Role>('Batter');
@@ -32,7 +33,6 @@ export default function TeamDetail() {
   const [teamOpen, setTeamOpen] = useState(false);
   const [tName, setTName] = useState('');
   const [tShort, setTShort] = useState('');
-  const [tColor, setTColor] = useState('');
   const [tBadge, setTBadge] = useState<TeamBadge>('initials');
   const [confirmTeam, setConfirmTeam] = useState(false);
   const [confirmPlayer, setConfirmPlayer] = useState(false);
@@ -78,7 +78,6 @@ export default function TeamDetail() {
   const openTeamEdit = () => {
     setTName(team.name);
     setTShort(team.short);
-    setTColor(team.color);
     setTBadge(team.badge ?? 'initials');
     setTeamOpen(true);
   };
@@ -115,39 +114,58 @@ export default function TeamDetail() {
         </Card>
       ) : null}
 
-      <SectionHeader title="Squad" action={<Button label="Add player" icon={UserPlus} size="sm" variant="soft" full={false} onPress={openAdd} />} />
-      {players.length === 0 ? (
-        <EmptyState icon={UserPlus} title="No players yet" text="Add at least two players so this team can take the field.">
-          <Button label="Add players" icon={Plus} onPress={openAdd} />
-        </EmptyState>
-      ) : (
-        <View style={{ gap: 8 }}>
-          {players.map((p) => {
-            const c = store.careers[p.id];
-            return (
-              <PlayerRow
-                key={p.id}
-                name={p.name}
-                photoUri={p.photoUri}
-                captain={p.id === team.captainId}
-                sub={p.role}
-                color={team.color}
-                onPress={() => router.push(`/player/${p.id}` as any)}
-                trailing={
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    {c && c.matches > 0 ? (
-                      <AppText variant="caption" color="textMuted">
-                        {c.runs} r · {c.wickets} w
-                      </AppText>
-                    ) : null}
-                    <IconButton icon={Pencil} label={`Edit ${p.name}`} size={36} onPress={() => openEdit(p.id)} />
-                  </View>
-                }
-              />
-            );
-          })}
-        </View>
-      )}
+      <View style={{ marginTop: 14, marginBottom: 6 }}>
+        <Segmented
+          options={[
+            { label: 'Squad', value: 'squad', flex: 0.7 },
+            { label: 'Head to Head', value: 'head-to-head', flex: 1.15 },
+            { label: 'Recent meetings', value: 'meetings', flex: 1.35 },
+          ]}
+          value={teamTab}
+          onChange={setTeamTab}
+          fontSize={12}
+        />
+      </View>
+
+      <View style={{ display: teamTab === 'squad' ? 'none' : 'flex' }}>
+        <HeadToHead key={team.id} team={team} section={teamTab === 'meetings' ? 'meetings' : 'record'} />
+      </View>
+
+      <View style={{ display: teamTab === 'squad' ? 'flex' : 'none' }}>
+        <SectionHeader title="Squad" action={<Button label="Add player" icon={UserPlus} size="sm" variant="soft" full={false} onPress={openAdd} />} />
+        {players.length === 0 ? (
+          <EmptyState icon={UserPlus} title="No players yet" text="Add at least two players so this team can take the field.">
+            <Button label="Add players" icon={Plus} onPress={openAdd} />
+          </EmptyState>
+        ) : (
+          <View style={{ gap: 8 }}>
+            {players.map((p) => {
+              const c = store.careers[p.id];
+              return (
+                <PlayerRow
+                  key={p.id}
+                  name={p.name}
+                  photoUri={p.photoUri}
+                  captain={p.id === team.captainId}
+                  sub={p.role}
+                  color={team.color}
+                  onPress={() => router.push(`/player/${p.id}` as any)}
+                  trailing={
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                      {c && c.matches > 0 ? (
+                        <AppText variant="caption" color="textMuted">
+                          {c.runs} r · {c.wickets} w
+                        </AppText>
+                      ) : null}
+                      <IconButton icon={Pencil} label={`Edit ${p.name}`} size={36} onPress={() => openEdit(p.id)} />
+                    </View>
+                  }
+                />
+              );
+            })}
+          </View>
+        )}
+      </View>
 
       <View style={{ marginTop: 32, alignItems: 'center' }}>
         <Button label="Delete team" variant="ghost" icon={Trash2} size="sm" full={false} onPress={() => setConfirmTeam(true)} />
@@ -203,7 +221,7 @@ export default function TeamDetail() {
             label="Save changes"
             disabled={!tName.trim()}
             onPress={() => {
-              store.updateTeam(team.id, { name: tName.trim(), short: (tShort || makeShort(tName)).toUpperCase(), color: tColor, badge: tBadge });
+              store.updateTeam(team.id, { name: tName.trim(), short: (tShort || makeShort(tName)).toUpperCase(), badge: tBadge });
               setTeamOpen(false);
             }}
           />
@@ -211,13 +229,7 @@ export default function TeamDetail() {
       >
         <Field label="Team name" value={tName} onChangeText={setTName} />
         <Field label="Short code" value={tShort} onChangeText={(v) => setTShort(v.slice(0, 3).toUpperCase())} maxLength={3} autoCapitalize="characters" />
-        <View style={{ gap: 8 }}>
-          <AppText variant="label" color="textMuted">
-            Team colour
-          </AppText>
-          <ColorPicker value={tColor} onChange={setTColor} />
-        </View>
-        <TeamBadgePicker value={tBadge} onChange={setTBadge} color={tColor} name={tShort || makeShort(tName)} />
+        <TeamAppearancePicker key={String(teamOpen)} badge={tBadge} onBadgeChange={setTBadge} color={team.color} name={tShort || makeShort(tName)} />
       </Sheet>
 
       <ConfirmSheet

@@ -29,10 +29,7 @@ export function PlayerRow({
 }) {
   const { colors } = useTheme();
   return (
-    <Tap
-      onPress={onPress}
-      disabled={disabled || !onPress}
-      scaleTo={0.98}
+    <View
       style={{
         flexDirection: 'row',
         alignItems: 'center',
@@ -45,29 +42,36 @@ export function PlayerRow({
         opacity: disabled ? 0.4 : 1,
       }}
     >
-      <Avatar name={name} color={color} size={40} photoUri={photoUri} />
-      <View style={{ flex: 1 }}>
-        {captain ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 4 }}>
-            <TeamBadgeIcon badge="crown" size={13} color={colors.primary} />
-            <AppText variant="label" color="primary" style={{ fontSize: 9, letterSpacing: 1.2 }}>CAPTAIN</AppText>
-          </View>
-        ) : null}
-        <AppText variant="bodyStrong" numberOfLines={1} color="text">
-          {name}
-        </AppText>
-        {sub ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-            {['Batter', 'Bowler', 'Keeper', 'All-rounder'].includes(sub) ? (
-              <TeamBadgeIcon badge={sub === 'Batter' ? 'bat' : sub === 'Bowler' ? 'ball' : sub === 'Keeper' ? 'gloves' : 'all-rounder'} size={15} color={colors.textMuted} />
-            ) : null}
-            <AppText variant="caption" color="textMuted" numberOfLines={1}>
-              {sub}
-            </AppText>
-          </View>
-        ) : null}
-      </View>
+      <Tap
+        onPress={onPress}
+        disabled={disabled || !onPress}
+        scaleTo={0.98}
+        style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 }}
+      >
+        <Avatar name={name} color={color} size={40} photoUri={photoUri} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          {captain ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 4 }}>
+              <TeamBadgeIcon badge="crown" size={13} color={colors.primary} />
+              <AppText variant="label" color="primary" style={{ fontSize: 9, letterSpacing: 1.2 }}>CAPTAIN</AppText>
+            </View>
+          ) : null}
+          <AppText variant="bodyStrong" numberOfLines={1} color="text">
+            {name}
+          </AppText>
+          {sub ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+              {['Batter', 'Bowler', 'Keeper', 'All-rounder'].includes(sub) ? (
+                <TeamBadgeIcon badge={sub === 'Batter' ? 'bat' : sub === 'Bowler' ? 'ball' : sub === 'Keeper' ? 'gloves' : 'all-rounder'} size={15} color={colors.textMuted} />
+              ) : null}
+              <AppText variant="caption" color="textMuted" numberOfLines={1}>
+                {sub}
+              </AppText>
+            </View>
+          ) : null}
+        </View>
+      </Tap>
       {trailing}
-    </Tap>
+    </View>
   );
 }

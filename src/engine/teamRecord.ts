@@ -1,5 +1,13 @@
 import type { Match } from '../types';
 
+export function headToHead(teamId: string, opponentId: string, matches: Match[]) {
+  const meetings = teamId === opponentId ? [] : matches.filter(match =>
+    (match.teamAId === teamId && match.teamBId === opponentId) ||
+    (match.teamBId === teamId && match.teamAId === opponentId)
+  ).sort((a, b) => b.createdAt - a.createdAt);
+  return { ...teamRecord(teamId, meetings), meetings };
+}
+
 export function teamRecord(teamId: string, matches: Match[]) {
   let total = 0;
   let completed = 0;

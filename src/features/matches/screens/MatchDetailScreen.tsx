@@ -6,6 +6,7 @@ import { Play, Swords, Trash2, Trophy } from 'lucide-react-native';
 import { AppText, Button, ConfirmSheet, EmptyState, Screen, ScreenHeader, Segmented } from '@/src/components/ui';
 import { InningsScorecard } from '@/src/features/matches/components/Scorecard';
 import { MatchAwards } from '@/src/features/matches/components/MatchAwards';
+import { DownloadScorecard } from '@/src/features/matches/components/DownloadScorecard';
 import { fmtDate } from '@/src/features/matches/components/MatchCard';
 import { useStore } from '@/src/store';
 import { useTheme } from '@/src/theme';
@@ -56,6 +57,8 @@ export default function MatchDetail() {
           <Button label="Resume scoring" icon={Play} onPress={() => router.replace(`/match/${match.id}/score` as any)} />
         </View>
       ) : null}
+
+      <DownloadScorecard key={match.id} match={match} />
 
       {!live ? <MatchAwards match={match} /> : null}
 

@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated from 'react-native-reanimated';
 import { AppText } from '@/src/components/ui';
-import { oversText } from '@/src/engine/cricket';
+import { inningsOvers, oversText } from '@/src/engine/cricket';
 import type { useScoringController } from '../hooks/useScoringController';
 import { styles } from '../constants';
 
@@ -21,7 +21,7 @@ export function Scoreboard({ controller }: { controller: Props }) {
         {t.runs}/{t.wickets}
       </AppText>
       <AppText variant="heading" color={colors.onHeroMuted} style={{ paddingBottom: 8, fontVariant: ['tabular-nums'] }}>
-        {oversText(t.legal)} / {m.overs}
+        {oversText(t.legal)} / {inningsOvers(m)}
       </AppText>
     </Animated.View>
     <View style={{ flexDirection: 'row', gap: 20, flexWrap: 'wrap' }}>
@@ -37,7 +37,7 @@ export function Scoreboard({ controller }: { controller: Props }) {
         <>
           <View>
             <AppText variant="label" color={colors.onHeroMuted}>
-              Target
+              {inn.targetMethod === 'DLS' ? 'DLS target' : 'Target'}
             </AppText>
             <AppText variant="bodyStrong" color={colors.onHero}>
               {inn.target}

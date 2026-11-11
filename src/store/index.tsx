@@ -1,4 +1,5 @@
 import { removeTournament, roundRobinFixtures } from '../engine/tournaments';
+import { reviseMatch, type MatchRevisionInput } from '../engine/cricket';
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -12,6 +13,7 @@ const KEY = 'boundary:data:v1';
 const PREFERENCES_KEY = 'boundary:preferences:v1';
 
 interface StoreApi extends AppData, AppPreferences {
+  reviseMatch: (matchId: string, input: MatchRevisionInput) => void;
   deleteTournament: (id: string) => void;
   createTournament: (name: string, teamIds: string[], format: Tournament['format'], overs: number) => string;
   setMatchPreferences: (patch: Partial<AppPreferences>) => void;
@@ -190,6 +192,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }));
     return {
       ...data,
+      reviseMatch: (id, input) => {
+        const match = ref.current.matches.find(m => m.id === id);
+        if (!match) throw new Error('Match not found.');
+        // Validate synchronously so the form can display a useful error.
+        reviseMatch(match, input);
+        mutate(id, m => reviseMatch(m, input));
+      },
       deleteTournament: (id) => setData(d => removeTournament(d, id)),
       createTournament: (name, teamIds, format, overs) => {
         const ids = [...new Set(teamIds)].filter(id => ref.current.teams.some(t => t.id === id));

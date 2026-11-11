@@ -38,7 +38,12 @@ export function totals(inn: Innings) {
 }
 
 export const maxWickets = (m: Match, inn: Innings) => Math.max(1, (m.squads[inn.battingTeamId]?.length ?? 2) - 1);
-export const bowlerOverLimit = (m: Match) => Math.max(1, Math.min(m.overs, m.bowlerOversLimit ?? Math.ceil(m.overs / 5)));
+export const inningsOvers = (m: Match, inn: Innings = currentInnings(m)) => inn.oversLimit ?? m.overs;
+export const bowlerOverLimit = (m: Match) => {
+  const overs = inningsOvers(m);
+  const limit = m.format !== 'Custom' && m.revisions?.length ? Math.ceil(overs / 5) : m.bowlerOversLimit ?? Math.ceil(overs / 5);
+  return Math.max(1, Math.min(overs, limit));
+};
 
 export function battingOrder(inn: Innings): string[] {
   const order: string[] = [];
@@ -317,7 +322,7 @@ export function needOf(m: Match): Need {
 function doneReason(m: Match, inn: Innings): string | null {
   const t = totals(inn);
   if (t.wickets >= maxWickets(m, inn)) return 'All out';
-  if (t.legal >= m.overs * 6) return 'Overs completed';
+  if (t.legal >= inningsOvers(m, inn) * 6) return 'Overs completed';
   if (inn.target !== undefined && t.runs >= inn.target) return 'Target reached';
   return null;
 }
@@ -331,18 +336,65 @@ export function teamScore(m: Match, teamId: string) {
 
 function computeResult(m: Match) {
   const [a, b] = m.innings;
-  const ta = totals(a);
+  const par = (b.target ?? totals(a).runs + 1) - 1;
   const tb = totals(b);
   const name = (id: string) => m.teams[id]?.name ?? 'Team';
-  if (tb.runs > ta.runs) {
+  const method = b.targetMethod === 'DLS' ? ' (DLS method)' : '';
+  if (b.dlsStopped && tb.runs !== par) {
+    const winnerId = tb.runs > par ? b.battingTeamId : a.battingTeamId;
+    const margin = Math.abs(tb.runs - par);
+    return { winnerId, text: `${name(winnerId)} won by ${margin} run${margin === 1 ? '' : 's'}${method}` };
+  }
+  if (tb.runs > par) {
     const w = maxWickets(m, b) - tb.wickets;
-    return { winnerId: b.battingTeamId, text: `${name(b.battingTeamId)} won by ${w} wicket${w === 1 ? '' : 's'}` };
+    return { winnerId: b.battingTeamId, text: `${name(b.battingTeamId)} won by ${w} wicket${w === 1 ? '' : 's'}${method}` };
   }
-  if (tb.runs < ta.runs) {
-    const r = ta.runs - tb.runs;
-    return { winnerId: a.battingTeamId, text: `${name(a.battingTeamId)} won by ${r} run${r === 1 ? '' : 's'}` };
+  if (tb.runs < par) {
+    const r = par - tb.runs;
+    return { winnerId: a.battingTeamId, text: `${name(a.battingTeamId)} won by ${r} run${r === 1 ? '' : 's'}${method}` };
   }
-  return { winnerId: null, text: 'Match tied' };
+  return { winnerId: null, text: `Match tied${method}` };
+}
+
+export interface MatchRevisionInput {
+  overs: number;
+  reason: string;
+  target?: number;
+  stopped?: boolean;
+}
+
+export function reviseMatch(m: Match, input: MatchRevisionInput): Match {
+  if (m.status !== 'live') throw new Error('Only live matches can be revised.');
+  const inn = currentInnings(m);
+  const t = totals(inn);
+  if (!Number.isInteger(input.overs) || input.overs < 1 || input.overs > 50 || input.overs * 6 < t.legal) {
+    throw new Error('Enter 1–50 whole overs, at least as many as already bowled.');
+  }
+  if (!input.reason.trim()) throw new Error('Enter a reason for this change.');
+  if (input.target !== undefined && (m.innings.length !== 2 || !Number.isInteger(input.target) || input.target < 1 || input.target > 1000000)) {
+    throw new Error('Enter a valid official DLS target during the second innings.');
+  }
+  if (input.stopped && input.target === undefined) throw new Error('Enter the official DLS par score to end play.');
+  if (inn.targetMethod === 'DLS' && input.overs !== inningsOvers(m) && input.target === undefined) {
+    throw new Error('Use DLS method to update the official target when changing these overs.');
+  }
+  let next: Innings = {
+    ...inn, oversLimit: input.overs,
+    ...(input.target !== undefined ? { target: input.target, targetMethod: 'DLS' as const, dlsStopped: !!input.stopped } : {}),
+  };
+  const reason = doneReason({ ...m }, next);
+  if (input.stopped || reason) next = { ...next, status: 'done', endReason: input.stopped ? 'Play ended (DLS)' : reason! };
+  else if (inn.endReason === 'Overs completed') next = { ...next, status: 'live', endReason: undefined };
+  const revised: Match = {
+    ...replaceLast(m, next),
+    ...(m.innings.length === 1 ? { secondInningsOvers: input.overs } : {}),
+    revisions: [...(m.revisions ?? []), {
+      inningsIndex: m.innings.length - 1, previousOvers: inningsOvers(m), overs: input.overs,
+      target: input.target, method: input.target !== undefined ? 'DLS' : 'overs', stopped: !!input.stopped,
+      reason: input.reason.trim(), runs: t.runs, wickets: t.wickets, legalBalls: t.legal, createdAt: Date.now(),
+    }],
+  };
+  return finalize(revised);
 }
 
 function finalize(m: Match): Match {
@@ -517,6 +569,7 @@ export function applyBall(m: Match, input: BallInput): Match {
 
 export function undoBall(m: Match): Match {
   const inn = currentInnings(m);
+  if (inn.dlsStopped) return m;
   if (!inn.balls.length) return m;
   const last = inn.balls[inn.balls.length - 1];
   const next: Innings = {
@@ -526,14 +579,16 @@ export function undoBall(m: Match): Match {
     status: 'live',
     endReason: undefined,
   };
-  return { ...replaceLast(m, next), status: 'live', result: undefined };
+  const reason = doneReason(m, next);
+  if (reason) { next.status = 'done'; next.endReason = reason; }
+  return finalize({ ...replaceLast(m, next), status: 'live', result: undefined });
 }
 
 export function startNextInnings(m: Match): Match {
   if (m.innings.length !== 1 || m.innings[0].status !== 'done') return m;
   const first = m.innings[0];
   const target = totals(first).runs + 1;
-  return { ...m, innings: [...m.innings, freshInnings(first.bowlingTeamId, first.battingTeamId, target)] };
+  return { ...m, innings: [...m.innings, { ...freshInnings(first.bowlingTeamId, first.battingTeamId, target), oversLimit: m.secondInningsOvers ?? m.overs }] };
 }
 
 export function endInnings(m: Match): Match {

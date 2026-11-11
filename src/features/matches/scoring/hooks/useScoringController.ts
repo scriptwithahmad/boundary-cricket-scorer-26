@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useScorePop } from '@/src/hooks/useScorePop';
 import { useStore } from '@/src/store';
 import { useTheme } from '@/src/theme';
-import { battingCard, bowlerOverLimit, bowlingCard, bowlerCreditedWicket, currentInnings, lastOverBalls, needOf, totals, ballRuns, battingOrder } from '@/src/engine/cricket';
+import { battingCard, bowlerOverLimit, bowlingCard, bowlerCreditedWicket, currentInnings, inningsOvers, lastOverBalls, needOf, totals, ballRuns, battingOrder } from '@/src/engine/cricket';
 import type { ExtraType, WicketKind } from '@/src/types';
 import { haptic } from '@/src/lib/haptics';
 import { useScoringSpeech } from '@/src/features/matches/hooks/useScoringSpeech';
@@ -116,7 +116,7 @@ export function useScoringController() {
   const over = lastOverBalls(inn);
   const overRuns = over.reduce((s, b) => s + ballRuns(b), 0);
   const crr = t.legal ? ((t.runs / t.legal) * 6).toFixed(2) : '0.00';
-  const ballsLeft = m.overs * 6 - t.legal;
+  const ballsLeft = Math.max(0, inningsOvers(m) * 6 - t.legal);
   const need2 = inn.target !== undefined ? inn.target - t.runs : 0;
   const rrr = inn.target !== undefined && ballsLeft > 0 ? ((need2 / ballsLeft) * 6).toFixed(2) : '-';
   const inningsNo = m.innings.length;

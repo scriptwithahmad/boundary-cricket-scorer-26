@@ -26,7 +26,7 @@ export function ScoringControls({ controller }: { controller: Props }) {
           </AppText>
           <View style={{ alignSelf: 'stretch', gap: 8, marginTop: 8 }}>
             <Button label="View scorecard" icon={ClipboardList} onPress={() => router.replace(`/match/${m.id}` as any)} />
-            <Button label="Undo last ball" variant="secondary" icon={Undo2} onPress={() => store.undo(m.id)} />
+            <Button label="Undo last ball" variant="secondary" icon={Undo2} disabled={inn.dlsStopped} onPress={() => store.undo(m.id)} />
           </View>
         </Card>
       ) : live1Done ? (
@@ -41,7 +41,7 @@ export function ScoringControls({ controller }: { controller: Props }) {
             {batTeam.name} {t.runs}/{t.wickets}
           </AppText>
           <AppText variant="body" color="textMuted">
-            {bowlTeam.name} need {t.runs + 1} to win from {m.overs} overs.
+            {bowlTeam.name} need {t.runs + 1} to win from {m.secondInningsOvers ?? m.overs} overs.
           </AppText>
           <Button label="Start 2nd innings" variant="primary" onPress={() => store.nextInnings(m.id)} />
           <Button label="Undo last ball" variant="secondary" icon={Undo2} onPress={() => store.undo(m.id)} />

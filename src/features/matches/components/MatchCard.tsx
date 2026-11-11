@@ -5,6 +5,7 @@ import { ArrowUpRight, Trophy } from 'lucide-react-native';
 import { useStore } from '@/src/store';
 import { fonts, useTheme } from '@/src/theme';
 import { TeamBadgeIcon } from '@/src/components/cricket/TeamBadgeIcon';
+import { isMascotBadge } from '@/src/types/teamBadge';
 import { oversText, teamScore } from '@/src/engine/cricket';
 import type { Match } from '@/src/types';
 import { AppText, Badge, Card, LiveDot } from '@/src/components/ui';
@@ -66,7 +67,7 @@ export function MatchCard({ match, index }: { match: Match; index?: number }) {
               <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <View style={{ width: 34, height: 34, borderRadius: 11, backgroundColor: `${team.color}24`, alignItems: 'center', justifyContent: 'center' }}>
                   {team.badge && team.badge !== 'initials' ? (
-                    <TeamBadgeIcon badge={team.badge} size={21} color={team.color} />
+                    <TeamBadgeIcon badge={team.badge} size={isMascotBadge(team.badge) ? 34 : 21} color={team.color} />
                   ) : (
                     <AppText style={{ color: team.color, fontFamily: fonts.extrabold, fontSize: 11 }}>{team.short.slice(0, 2).toUpperCase()}</AppText>
                   )}

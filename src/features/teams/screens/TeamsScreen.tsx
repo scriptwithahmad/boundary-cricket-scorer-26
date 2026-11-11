@@ -17,7 +17,7 @@ export default function Teams() {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [short, setShort] = useState('');
-  const [color, setColor] = useState(TEAM_COLORS[0]);
+  const color = TEAM_COLORS[store.teams.length % TEAM_COLORS.length];
   const [badge, setBadge] = useState<TeamBadge>('initials');
 
   const submit = () => {
@@ -96,7 +96,7 @@ export default function Teams() {
           autoCapitalize="characters"
           maxLength={3}
         />
-        <TeamAppearancePicker key={String(open)} color={color} onColorChange={setColor} badge={badge} onBadgeChange={setBadge} name={short || makeShort(name)} />
+        <TeamAppearancePicker key={String(open)} color={color} badge={badge} onBadgeChange={setBadge} name={short || makeShort(name)} />
       </Sheet>
     </Screen>
   );

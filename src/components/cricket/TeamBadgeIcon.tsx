@@ -1,9 +1,12 @@
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { isMascotBadge } from '@/src/types/teamBadge';
+import { MascotBadge } from './MascotBadge';
 
 export { TEAM_BADGES } from '@/src/types/teamBadge';
 export type { TeamBadge } from '@/src/types/teamBadge';
 
 export function TeamBadgeIcon({ badge, size = 24, color = '#08130D' }: { badge: string; size?: number; color?: string }) {
+  if (isMascotBadge(badge)) return <MascotBadge badge={badge} size={size} />;
   return (
     <Svg width={size} height={size} viewBox="0 0 32 32" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       {badge === 'crown' ? <><Path d="m5 9 6 5 5-9 5 9 6-5-3 15H8ZM9 28h14" /></> : null}

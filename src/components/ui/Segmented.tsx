@@ -6,10 +6,12 @@ export function Segmented<T extends string>({
   options,
   value,
   onChange,
+  fontSize = 14,
 }: {
-  options: { label: string; value: T }[];
+  options: { label: string; value: T; flex?: number }[];
   value: T;
   onChange: (v: T) => void;
+  fontSize?: number;
 }) {
   const { colors } = useTheme();
   return (
@@ -23,7 +25,9 @@ export function Segmented<T extends string>({
             scaleTo={0.97}
             accessibilityState={{ selected: active }}
             style={{
-              flex: 1,
+              flex: o.flex ?? 1,
+              minWidth: 0,
+              paddingHorizontal: 2,
               height: 38,
               borderRadius: radius.pill,
               alignItems: 'center',
@@ -31,7 +35,12 @@ export function Segmented<T extends string>({
               backgroundColor: active ? colors.primarySoft : 'transparent',
             }}
           >
-            <Text style={{ fontFamily: fonts.semibold, fontSize: 14, color: active ? colors.primary : colors.textMuted }}>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+              style={{ fontFamily: fonts.semibold, fontSize, color: active ? colors.primary : colors.textMuted }}
+            >
               {o.label}
             </Text>
           </Tap>

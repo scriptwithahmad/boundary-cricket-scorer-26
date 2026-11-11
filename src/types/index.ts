@@ -54,6 +54,9 @@ export interface Ball {
 }
 
 export interface Innings extends CreaseState {
+  oversLimit?: number;
+  targetMethod?: 'DLS';
+  dlsStopped?: boolean;
   battingTeamId: string;
   bowlingTeamId: string;
   balls: Ball[];
@@ -83,6 +86,20 @@ export interface MatchResult {
 }
 
 export interface Match {
+  secondInningsOvers?: number;
+  revisions?: {
+    inningsIndex: number;
+    previousOvers: number;
+    overs: number;
+    target?: number;
+    method: 'overs' | 'DLS';
+    stopped: boolean;
+    reason: string;
+    runs: number;
+    wickets: number;
+    legalBalls: number;
+    createdAt: number;
+  }[];
   tournamentId?: string;
   fixtureId?: string;
   id: string;
