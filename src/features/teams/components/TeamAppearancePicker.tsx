@@ -41,11 +41,11 @@ function PickerSection({ title, preview, children }: { title: string; preview: R
   );
 }
 
-export function TeamAppearancePicker({ color, badge, onBadgeChange, name }: { color: string; badge: TeamBadge; onBadgeChange: (value: TeamBadge) => void; name: string }) {
+export function TeamAppearancePicker({ color, badge, onBadgeChange, name, photoUri, onPhotoChange }: { color: string; badge: TeamBadge; onBadgeChange: (value: TeamBadge) => void; name: string; photoUri?: string; onPhotoChange: (uri: string | undefined) => void }) {
   return (
     <View style={{ gap: 12 }}>
-      <PickerSection title="Team badge" preview={<Avatar name={name || 'XI'} color={color} size={32} badge={badge} />}>
-        {close => <TeamBadgePicker value={badge} onChange={value => { onBadgeChange(value); close(); }} color={color} name={name} showLabel={false} />}
+      <PickerSection title="Team badge" preview={<Avatar name={name || 'XI'} color={color} size={32} badge={badge} photoUri={photoUri} />}>
+        {close => <TeamBadgePicker value={badge} onChange={value => { onBadgeChange(value); close(); }} color={color} name={name} photoUri={photoUri} onPhotoChange={onPhotoChange} showLabel={false} />}
       </PickerSection>
     </View>
   );

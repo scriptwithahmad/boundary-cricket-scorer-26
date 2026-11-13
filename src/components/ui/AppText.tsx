@@ -16,6 +16,8 @@ export function AppText({
   style?: StyleProp<TextStyle>;
   children?: ReactNode;
   numberOfLines?: number;
+  adjustsFontSizeToFit?: boolean;
+  minimumFontScale?: number;
   accessibilityRole?: 'header';
 }) {
   const { colors } = useTheme();

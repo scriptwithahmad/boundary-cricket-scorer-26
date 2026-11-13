@@ -13,7 +13,7 @@ export default function NewMatch() {
     edges={['top', 'bottom']}
     footer={
       <View style={{ flexDirection: 'row', gap: 12 }}>
-        {step > (controller.tournament ? 2 : 0) ? <Button label="Back" variant="secondary" full={false} style={{ flex: 1 }} onPress={() => setStep(step - 1)} /> : null}
+        {step > (controller.fixture ? 2 : 0) ? <Button label="Back" variant="secondary" full={false} style={{ flex: 1 }} onPress={() => setStep(step - 1)} /> : null}
         {step < 3 ? (
           <Button label="Continue" disabled={!canNext} style={{ flex: 2 }} full={false} onPress={() => setStep(step + 1)} />
         ) : (

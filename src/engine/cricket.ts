@@ -454,8 +454,8 @@ export function createMatch(cfg: NewMatchConfig, teams: Team[], players: Player[
     teamBId: tB.id,
     squads: { [tA.id]: cfg.squadA, [tB.id]: cfg.squadB },
     teams: {
-      [tA.id]: { name: tA.name, short: tA.short, color: tA.color, badge: tA.badge },
-      [tB.id]: { name: tB.name, short: tB.short, color: tB.color, badge: tB.badge },
+      [tA.id]: { name: tA.name, short: tA.short, color: tA.color, badge: tA.badge, badgePhotoUri: tA.badgePhotoUri },
+      [tB.id]: { name: tB.name, short: tB.short, color: tB.color, badge: tB.badge, badgePhotoUri: tB.badgePhotoUri },
     },
     players: snapPlayers,
     tossWinnerId: cfg.tossWinnerId,

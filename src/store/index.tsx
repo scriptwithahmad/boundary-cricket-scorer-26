@@ -15,6 +15,7 @@ const PREFERENCES_KEY = 'boundary:preferences:v1';
 interface StoreApi extends AppData, AppPreferences {
   reviseMatch: (matchId: string, input: MatchRevisionInput) => void;
   deleteTournament: (id: string) => void;
+  addTournamentTeam: (tournamentId: string, teamId: string) => void;
   createTournament: (name: string, teamIds: string[], format: Tournament['format'], overs: number) => string;
   setMatchPreferences: (patch: Partial<AppPreferences>) => void;
   careers: Record<string, Career>;
@@ -29,10 +30,11 @@ interface StoreApi extends AppData, AppPreferences {
     short: string,
     color: string,
     badge?: Team['badge'],
+    badgePhotoUri?: string,
   ) => Team;
   updateTeam: (
     id: string,
-    patch: Partial<Pick<Team, 'name' | 'short' | 'color' | 'badge' | 'captainId'>>,
+    patch: Partial<Pick<Team, 'name' | 'short' | 'color' | 'badge' | 'badgePhotoUri' | 'captainId'>>,
   ) => void;
   deleteTeam: (id: string) => void;
   addPlayer: (
@@ -200,6 +202,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         mutate(id, m => reviseMatch(m, input));
       },
       deleteTournament: (id) => setData(d => removeTournament(d, id)),
+      addTournamentTeam: (tournamentId, teamId) => {
+        const tournament = ref.current.tournaments?.find(t => t.id === tournamentId);
+        if (!tournament || !ref.current.teams.some(team => team.id === teamId) || tournament.teamIds.includes(teamId)) return;
+        const fixtures = tournament.teamIds.map(existingTeamId => ({ id: uid(), teamAId: existingTeamId, teamBId: teamId }));
+        setData(d => ({
+          ...d,
+          tournaments: (d.tournaments ?? []).map(t => t.id === tournamentId
+            ? { ...t, teamIds: [...t.teamIds, teamId], fixtures: [...t.fixtures, ...fixtures] }
+            : t),
+        }));
+      },
       createTournament: (name, teamIds, format, overs) => {
         const ids = [...new Set(teamIds)].filter(id => ref.current.teams.some(t => t.id === id));
         if (!name.trim() || ids.length < 2 || !Number.isInteger(overs) || overs < 1 || overs > 50) throw new Error('Enter a name, at least two teams, and 1-50 overs.');
@@ -217,13 +230,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setPreferences((current) => ({ ...current, hapticVibration: enabled })),
       setPlaySound: (enabled) =>
         setPreferences((current) => ({ ...current, playSound: enabled })),
-      addTeam: (name, short, color, badge) => {
+      addTeam: (name, short, color, badge, badgePhotoUri) => {
         const team: Team = {
           id: uid(),
           name: name.trim(),
           short: short.trim().toUpperCase() || makeShort(name),
           color,
           badge,
+          badgePhotoUri,
           createdAt: Date.now(),
         };
         setData((d) => ({ ...d, teams: [...d.teams, team] }));
@@ -278,16 +292,33 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           return { ...d, teams, players };
         }),
       createMatch: (cfg) => {
+        let newFixture: Tournament['fixtures'][number] | undefined;
         if (cfg.tournamentId) {
           const tournament = ref.current.tournaments?.find(t => t.id === cfg.tournamentId);
-          const fixture = tournament?.fixtures.find(f => f.id === cfg.fixtureId);
-          if (!tournament || !fixture || fixture.teamAId !== cfg.teamAId || fixture.teamBId !== cfg.teamBId) throw new Error('Invalid tournament fixture.');
-          const existing = ref.current.matches.find(m => m.tournamentId === tournament.id && m.fixtureId === fixture.id);
-          if (existing) return existing.id;
-          cfg = { ...cfg, format: tournament.format, overs: tournament.overs };
+          if (!tournament || !tournament.teamIds.includes(cfg.teamAId) || !tournament.teamIds.includes(cfg.teamBId) || cfg.teamAId === cfg.teamBId) throw new Error('Choose two teams in this tournament.');
+          const fixture = cfg.fixtureId
+            ? tournament.fixtures.find(f => f.id === cfg.fixtureId && f.teamAId === cfg.teamAId && f.teamBId === cfg.teamBId)
+            : tournament.fixtures.find(f =>
+              ((f.teamAId === cfg.teamAId && f.teamBId === cfg.teamBId) || (f.teamAId === cfg.teamBId && f.teamBId === cfg.teamAId)) &&
+              !ref.current.matches.some(m => m.tournamentId === tournament.id && m.fixtureId === f.id));
+          if (cfg.fixtureId && !fixture) throw new Error('Invalid tournament fixture.');
+          if (fixture) {
+            const existing = ref.current.matches.find(m => m.tournamentId === tournament.id && m.fixtureId === fixture.id);
+            if (existing) return existing.id;
+            cfg = { ...cfg, fixtureId: fixture.id };
+          } else {
+            newFixture = { id: uid(), teamAId: cfg.teamAId, teamBId: cfg.teamBId };
+            cfg = { ...cfg, fixtureId: newFixture.id };
+          }
         }
         const m = buildMatch(cfg, ref.current.teams, ref.current.players);
-        setData((d) => ({ ...d, matches: [m, ...d.matches] }));
+        setData((d) => ({
+          ...d,
+          matches: [m, ...d.matches],
+          tournaments: newFixture
+            ? (d.tournaments ?? []).map(t => t.id === cfg.tournamentId ? { ...t, fixtures: [...t.fixtures, newFixture!] } : t)
+            : d.tournaments,
+        }));
         return m.id;
       },
       setCrease: (id, patch) => mutate(id, (m) => setCrease(m, patch)),

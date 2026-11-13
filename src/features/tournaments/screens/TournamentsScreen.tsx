@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ChevronRight, Plus, Trash2, Trophy } from 'lucide-react-native';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { AppText, Button, Card, ConfirmSheet, Field, IconButton, Screen, ScreenHeader, SectionHeader, Tap } from '@/src/components/ui';
+import { AppText, Button, Card, ConfirmSheet, Field, IconButton, Screen, ScreenHeader, SectionHeader, Sheet, Tap } from '@/src/components/ui';
 import { useStore } from '@/src/store';
 import { useTheme } from '@/src/theme';
 import { teamRecord } from '@/src/engine/teamRecord';
@@ -14,6 +14,8 @@ export default function Tournaments() {
   const { colors } = useTheme();
   const { id, mode } = useLocalSearchParams<{ id?: string; mode?: string }>();
   const [pendingDelete, setPendingDelete] = useState<Tournament | null>(null);
+  const [addTeamOpen, setAddTeamOpen] = useState(false);
+  const [teamToAdd, setTeamToAdd] = useState('');
   const [name, setName] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
   const [format, setFormat] = useState<Format>('T20');
@@ -38,6 +40,7 @@ export default function Tournaments() {
   if (id && !tournament) return <Screen><ScreenHeader title="Tournament unavailable" back /></Screen>;
   if (tournament) {
     const matches = store.matches.filter(m => m.tournamentId === tournament.id);
+    const availableTeams = store.teams.filter(team => !tournament.teamIds.includes(team.id));
     const completed = matches.filter(m => m.status === 'completed').length;
     const standings = tournament.teamIds.map(teamId => {
       const record = teamRecord(teamId, matches);
@@ -62,21 +65,37 @@ export default function Tournaments() {
         </View>)}
       </Card>
       {completed === tournament.fixtures.length ? <AppText color="primary" style={{ marginTop: 16 }}>Tournament complete · {standings.filter(r => r.points === standings[0]?.points).map(r => teamName(r.teamId)).join(' & ')} finished top.</AppText> : null}
-      <SectionHeader title="Fixtures" />
-      <View style={{ gap: 12 }}>{tournament.fixtures.map((fixture, i) => {
-        const match = matches.find(m => m.fixtureId === fixture.id);
-        const ready = [fixture.teamAId, fixture.teamBId].every(teamId => store.teams.some(t => t.id === teamId) && store.players.filter(p => p.teamId === teamId).length >= 2);
-        return <Card key={fixture.id} style={{ gap: 10 }}>
-          <AppText variant="caption" color="textMuted">Match {i + 1}</AppText>
-          <AppText variant="bodyStrong">{teamName(fixture.teamAId)} vs {teamName(fixture.teamBId)}</AppText>
-          {match?.result ? <AppText color="primary">{match.result.text}</AppText> : null}
-          {!match && !ready ? <AppText variant="caption" color="textMuted">Add at least 2 players to each participating team in Teams to play.</AppText> : null}
-          <Button label={match ? match.status === 'live' ? 'Resume match' : 'View scorecard' : 'Play match'} disabled={!match && !ready} variant="secondary" onPress={() => {
-            if (match) router.push(`/match/${match.id}${match.status === 'live' ? '/score' : ''}` as any);
-            else router.push({ pathname: '/match/new', params: { tournamentId: tournament.id, fixtureId: fixture.id } } as any);
-          }} />
-        </Card>;
-      })}</View>
+      <SectionHeader title="Participants" action={<IconButton icon={Plus} label="Add team to tournament" tone="primary" onPress={() => { setTeamToAdd(''); setAddTeamOpen(true); }} />} />
+      <SectionHeader title="Matches" />
+      <Button label="Create match" icon={Plus} onPress={() => router.push({ pathname: '/match/new', params: { tournamentId: tournament.id } } as any)} />
+      {matches.length ? <View style={{ gap: 12 }}>{matches.map(match => <Card key={match.id} style={{ gap: 10 }}>
+        <AppText variant="caption" color="textMuted">{match.status === 'live' ? 'Live match' : 'Completed match'} · {match.format} · {match.overs} overs</AppText>
+        <AppText variant="bodyStrong">{teamName(match.teamAId)} vs {teamName(match.teamBId)}</AppText>
+        {match.result ? <AppText color="primary">{match.result.text}</AppText> : null}
+        <Button label={match.status === 'live' ? 'Resume match' : 'View scorecard'} variant="secondary" onPress={() => router.push(`/match/${match.id}${match.status === 'live' ? '/score' : ''}` as any)} />
+      </Card>)}</View> : <Card style={{ gap: 8 }}>
+        <AppText variant="bodyStrong">No matches played yet</AppText>
+        <AppText color="textMuted">Create a match and choose the teams, format, squads, and toss details.</AppText>
+      </Card>}
+      <Sheet
+        visible={addTeamOpen}
+        onClose={() => setAddTeamOpen(false)}
+        title="Add participating team"
+        subtitle="New fixtures will be created against every current team."
+        footer={availableTeams.length ? <Button label="Add team and fixtures" disabled={!teamToAdd} onPress={() => {
+          if (!teamToAdd) return;
+          store.addTournamentTeam(tournament.id, teamToAdd);
+          setAddTeamOpen(false);
+        }} /> : undefined}
+      >
+        {availableTeams.map(team => (
+          <Tap key={team.id} accessibilityRole="radio" accessibilityState={{ checked: teamToAdd === team.id }} onPress={() => setTeamToAdd(team.id)} style={{ padding: 16, borderRadius: 14, borderWidth: 1, borderColor: teamToAdd === team.id ? colors.primary : colors.border, backgroundColor: teamToAdd === team.id ? colors.primarySoft : colors.surface }}>
+            <AppText variant="bodyStrong">{team.name}</AppText>
+          </Tap>
+        ))}
+        {!availableTeams.length ? <AppText color="textMuted">All your current teams are already in this tournament.</AppText> : null}
+        <Button label="Create a new team" variant="secondary" onPress={() => { setAddTeamOpen(false); router.push('/teams' as any); }} />
+      </Sheet>
       {deleteConfirmation}
     </Screen>;
   }

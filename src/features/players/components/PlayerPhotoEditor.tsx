@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { ImagePlus } from 'lucide-react-native';
 import { Avatar } from '@/src/components/cricket/Avatar';
 import { AppText, Button } from '@/src/components/ui';
-import { pickPlayerPhoto } from '../utils/pickPlayerPhoto';
+import { pickSquarePhoto } from '../utils/pickPlayerPhoto';
 
 export function PlayerPhotoEditor({ name, color, photoUri, onChange }: {
   name: string; color?: string; photoUri?: string; onChange: (uri: string | undefined) => void;
@@ -15,7 +15,7 @@ export function PlayerPhotoEditor({ name, color, photoUri, onChange }: {
     setBusy(true);
     setError('');
     try {
-      const photo = await pickPlayerPhoto();
+      const photo = await pickSquarePhoto();
       if (photo) onChange(photo);
     } catch {
       setError('Could not open this photo. Please try another image and allow photo access if requested.');

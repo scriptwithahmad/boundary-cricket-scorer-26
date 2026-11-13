@@ -2,7 +2,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 /** Embed a small JPEG so photos survive restarts and game-data export/import. */
-export async function pickPlayerPhoto(): Promise<string | null> {
+export async function pickSquarePhoto(): Promise<string | null> {
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8,
   });

@@ -1,4 +1,4 @@
-import { StyleProp, Text, ViewStyle } from 'react-native';
+import { StyleProp, Text, TextStyle, ViewStyle } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { fonts, radius, useTheme } from '@/src/theme';
 import { blendButtonColor } from './blendButtonColor';
@@ -13,6 +13,7 @@ export function Button({
   icon: Icon,
   disabled,
   style,
+  labelStyle,
   full = true,
 }: {
   label: string;
@@ -22,6 +23,7 @@ export function Button({
   icon?: LucideIcon;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
+  labelStyle?: StyleProp<TextStyle>;
   full?: boolean;
 }) {
   const { colors, isDark } = useTheme();
@@ -66,7 +68,7 @@ export function Button({
       ]}
     >
       {Icon ? <Icon size={size === 'sm' ? 16 : 20} color={v.fg} strokeWidth={2.4} /> : null}
-      <Text style={{ fontFamily: fonts.bold, fontSize: size === 'sm' ? 14 : 16, color: v.fg }}>{label}</Text>
+      <Text style={[{ fontFamily: fonts.bold, fontSize: size === 'sm' ? 14 : 16, color: v.fg }, labelStyle]}>{label}</Text>
     </Tap>
   );
 }

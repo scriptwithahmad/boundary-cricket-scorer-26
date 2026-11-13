@@ -19,14 +19,16 @@ export default function Teams() {
   const [short, setShort] = useState('');
   const color = TEAM_COLORS[store.teams.length % TEAM_COLORS.length];
   const [badge, setBadge] = useState<TeamBadge>('initials');
+  const [badgePhotoUri, setBadgePhotoUri] = useState<string>();
 
   const submit = () => {
     if (!name.trim()) return;
-    const t = store.addTeam(name, short || makeShort(name), color, badge);
+    const t = store.addTeam(name, short || makeShort(name), color, badge, badgePhotoUri);
     setOpen(false);
     setName('');
     setShort('');
     setBadge('initials');
+    setBadgePhotoUri(undefined);
     router.push(`/team/${t.id}` as any);
   };
 
@@ -50,7 +52,7 @@ export default function Teams() {
             return (
               <Card key={t.id} index={i} onPress={() => router.push(`/team/${t.id}` as any)} style={{ gap: 14 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-                <Avatar name={t.short} color={t.color} size={52} badge={t.badge} />
+                <Avatar name={t.short} color={t.color} size={52} badge={t.badge} photoUri={t.badgePhotoUri} />
                 <View style={{ flex: 1 }}>
                   <AppText variant="heading" numberOfLines={1}>
                     {t.name}
@@ -96,7 +98,7 @@ export default function Teams() {
           autoCapitalize="characters"
           maxLength={3}
         />
-        <TeamAppearancePicker key={String(open)} color={color} badge={badge} onBadgeChange={setBadge} name={short || makeShort(name)} />
+        <TeamAppearancePicker key={String(open)} color={color} badge={badge} onBadgeChange={setBadge} name={short || makeShort(name)} photoUri={badgePhotoUri} onPhotoChange={setBadgePhotoUri} />
       </Sheet>
     </Screen>
   );

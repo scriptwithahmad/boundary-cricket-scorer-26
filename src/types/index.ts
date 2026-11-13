@@ -2,6 +2,7 @@ export type Role = 'Batter' | 'Bowler' | 'All-rounder' | 'Keeper';
 export const ROLES: Role[] = ['Batter', 'Bowler', 'All-rounder', 'Keeper'];
 
 export interface Team {
+  badgePhotoUri?: string;
   captainId?: string;
   badge?: import('./teamBadge').TeamBadge;
   id: string;
@@ -66,6 +67,7 @@ export interface Innings extends CreaseState {
 }
 
 export interface TeamSnap {
+  badgePhotoUri?: string;
   badge?: import('./teamBadge').TeamBadge;
   name: string;
   short: string;

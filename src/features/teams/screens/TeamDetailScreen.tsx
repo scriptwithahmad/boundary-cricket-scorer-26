@@ -34,6 +34,7 @@ export default function TeamDetail() {
   const [tName, setTName] = useState('');
   const [tShort, setTShort] = useState('');
   const [tBadge, setTBadge] = useState<TeamBadge>('initials');
+  const [tBadgePhotoUri, setTBadgePhotoUri] = useState<string>();
   const [confirmTeam, setConfirmTeam] = useState(false);
   const [confirmPlayer, setConfirmPlayer] = useState(false);
   const [captainOpen, setCaptainOpen] = useState(false);
@@ -79,6 +80,7 @@ export default function TeamDetail() {
     setTName(team.name);
     setTShort(team.short);
     setTBadge(team.badge ?? 'initials');
+    setTBadgePhotoUri(team.badgePhotoUri);
     setTeamOpen(true);
   };
 
@@ -92,7 +94,7 @@ export default function TeamDetail() {
       />
 
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-        <Avatar name={team.short} color={team.color} size={64} badge={team.badge} />
+        <Avatar name={team.short} color={team.color} size={64} badge={team.badge} photoUri={team.badgePhotoUri} />
         <View style={{ flex: 1, gap: 4 }}>
           <AppText variant="heading">{team.name}</AppText>
           <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -221,7 +223,7 @@ export default function TeamDetail() {
             label="Save changes"
             disabled={!tName.trim()}
             onPress={() => {
-              store.updateTeam(team.id, { name: tName.trim(), short: (tShort || makeShort(tName)).toUpperCase(), badge: tBadge });
+              store.updateTeam(team.id, { name: tName.trim(), short: (tShort || makeShort(tName)).toUpperCase(), badge: tBadge, badgePhotoUri: tBadgePhotoUri });
               setTeamOpen(false);
             }}
           />
@@ -229,7 +231,7 @@ export default function TeamDetail() {
       >
         <Field label="Team name" value={tName} onChangeText={setTName} />
         <Field label="Short code" value={tShort} onChangeText={(v) => setTShort(v.slice(0, 3).toUpperCase())} maxLength={3} autoCapitalize="characters" />
-        <TeamAppearancePicker key={String(teamOpen)} badge={tBadge} onBadgeChange={setTBadge} color={team.color} name={tShort || makeShort(tName)} />
+        <TeamAppearancePicker key={String(teamOpen)} badge={tBadge} onBadgeChange={setTBadge} color={team.color} name={tShort || makeShort(tName)} photoUri={tBadgePhotoUri} onPhotoChange={setTBadgePhotoUri} />
       </Sheet>
 
       <ConfirmSheet

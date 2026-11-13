@@ -22,8 +22,8 @@ export function useNewMatchController() {
   const fixture = tournament?.fixtures.find(f => f.id === fixtureId);
   const [step, setStep] = useState(0);
   const [openTeams, setOpenTeams] = useState({ A: true, B: true });
-  const [format, setFormat] = useState<Format>(fmtParam === 'ODI' ? 'ODI' : fmtParam === 'Custom' ? 'Custom' : 'T20');
-  const [customOvers, setCustomOvers] = useState(10);
+  const [format, setFormat] = useState<Format>(tournament?.format ?? (fmtParam === 'ODI' ? 'ODI' : fmtParam === 'Custom' ? 'Custom' : 'T20'));
+  const [customOvers, setCustomOvers] = useState(tournament?.overs ?? 10);
   const [customBowlerLimit, setCustomBowlerLimit] = useState<number | null>(null);
   const [allowConsecutiveOvers, setAllowConsecutiveOvers] = useState(false);
   const [teamA, setTeamA] = useState<string | null>(null);
@@ -105,7 +105,7 @@ export function useNewMatchController() {
     flipCoin();
   };
 
-  const overs = tournament?.overs ?? (format === 'T20' ? 20 : format === 'ODI' ? 50 : customOvers);
+  const overs = format === 'T20' ? 20 : format === 'ODI' ? 50 : customOvers;
   const bowlerLimit = format === 'Custom'
     ? Math.min(overs, customBowlerLimit ?? Math.max(1, Math.ceil(overs / 5)))
     : Math.max(1, Math.ceil(overs / 5));
@@ -151,12 +151,12 @@ export function useNewMatchController() {
   const canNext = step === 0 ? true : step === 1 ? teamsReady : step === 2 ? squadsReady : true;
 
   const start = () => {
-    if (!teamA || !teamB || !teamsReady || !squadsReady || (tournamentId && !fixture)) return;
+    if (!teamA || !teamB || !teamsReady || !squadsReady) return;
     const winner = tossWinner ?? teamA;
     const id = store.createMatch({
       tournamentId,
       fixtureId,
-      format: tournament?.format ?? format,
+      format,
       overs,
       bowlerOversLimit: bowlerLimit,
       allowConsecutiveOvers: format === 'Custom' && allowConsecutiveOvers,
@@ -295,6 +295,7 @@ export function useNewMatchController() {
   return {
     router,
     tournament,
+    fixture,
     colors,
     store,
     step,

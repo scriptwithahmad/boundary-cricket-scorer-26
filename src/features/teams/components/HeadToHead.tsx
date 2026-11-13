@@ -37,7 +37,7 @@ export function HeadToHead({ team, section = 'record' }: { team: Team; section?:
           <Card style={{ gap: 16 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               {[team, opponent].map((side, index) => <View key={index} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
-                <Avatar name={side.short} color={side.color} badge={side.badge} size={44} />
+                <Avatar name={side.short} color={side.color} badge={side.badge} photoUri={side.badgePhotoUri} size={44} />
                 <AppText variant="bodyStrong" style={{ textAlign: 'center' }}>{side.name}</AppText>
                 <AppText variant="heading">{index === 0 ? record.wins : record.losses}</AppText>
                 <AppText variant="caption" color="textMuted">Wins</AppText>
@@ -51,7 +51,7 @@ export function HeadToHead({ team, section = 'record' }: { team: Team; section?:
                 { label: 'Live', value: record.total - record.completed },
               ].map(stat => <View key={stat.label} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
                 <AppText variant="bodyStrong">{stat.value}</AppText>
-                <AppText variant="caption" color="textMuted">{stat.label}</AppText>
+                <AppText variant="caption" color="textMuted" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ textAlign: 'center' }}>{stat.label}</AppText>
               </View>)}
             </View>
             {!record.total ? <AppText variant="caption" color="textMuted" style={{ textAlign: 'center' }}>These teams haven't played each other yet.</AppText> : null}
