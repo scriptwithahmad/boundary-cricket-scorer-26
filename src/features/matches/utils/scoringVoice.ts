@@ -3,8 +3,9 @@ import type { AppPreferences } from '@/src/store/preferences';
 
 type VoicePreference = AppPreferences['speechVoice'];
 
-// Voice metadata has no gender field. Match recognizable English voice names;
-// engines with opaque identifiers use a pitch adjustment instead.
+// Voice metadata has no gender field. Android identifiers commonly use names
+// such as `en-us-x-iom#male_2-local`; normalize separators so those suffixes
+// are recognized along with ordinary names like Daniel or Samantha.
 const voiceNames = {
   male: /\b(male|man|daniel|david|james|alex|fred|tom|guy|george|ryan|arthur|oliver|lee|rishi|aaron)\b/i,
   female: /\b(female|woman|samantha|zira|susan|victoria|karen|moira|tessa|fiona|serena|ava|allison|siri|aria|jenny|sara|sonia|natasha|sangeeta)\b/i,
@@ -13,7 +14,10 @@ const voiceNames = {
 export function selectScoringVoice(voices: Speech.Voice[], preference: VoicePreference): Speech.SpeechOptions {
   if (preference === 'system') return {};
   const english = voices.filter(voice => /^en(?:[-_]|$)/i.test(voice.language));
-  const voice = english.find(voice => voiceNames[preference].test(`${voice.name} ${voice.identifier}`));
+  const voice = english.find(voice => {
+    const searchableName = `${voice.name} ${voice.identifier}`.replace(/[^a-z0-9]+/gi, ' ');
+    return voiceNames[preference].test(searchableName);
+  });
   return voice ? { voice: voice.identifier, pitch: 1 } : { pitch: preference === 'male' ? 0.85 : 1.15 };
 }
 

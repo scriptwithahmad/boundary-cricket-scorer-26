@@ -21,7 +21,7 @@ export function Scoreboard({ controller }: { controller: Props }) {
         {t.runs}/{t.wickets}
       </AppText>
       <AppText variant="heading" color={colors.onHeroMuted} style={{ paddingBottom: 8, fontVariant: ['tabular-nums'] }}>
-        {oversText(t.legal)} / {inningsOvers(m)}
+        {m.format === 'Test' ? `${oversText(t.legal)} overs` : `${oversText(t.legal)} / ${inningsOvers(m)}`}
       </AppText>
     </Animated.View>
     <View style={{ flexDirection: 'row', gap: 20, flexWrap: 'wrap' }}>
@@ -43,21 +43,17 @@ export function Scoreboard({ controller }: { controller: Props }) {
               {inn.target}
             </AppText>
           </View>
-          <View>
-            <AppText variant="label" color={colors.onHeroMuted}>
-              RRR
-            </AppText>
-            <AppText variant="bodyStrong" color={colors.onHero}>
-              {rrr}
-            </AppText>
-          </View>
+          {m.format !== 'Test' ? <View>
+            <AppText variant="label" color={colors.onHeroMuted}>RRR</AppText>
+            <AppText variant="bodyStrong" color={colors.onHero}>{rrr}</AppText>
+          </View> : null}
         </>
       ) : null}
     </View>
-    {inn.target !== undefined && inn.status === 'live' ? (
-      <AppText variant="bodyStrong" color={colors.onHero}>
-        Need {Math.max(0, need2)} from {ballsLeft} ball{ballsLeft === 1 ? '' : 's'}
-      </AppText>
-    ) : null}
+      {inn.target !== undefined && inn.status === 'live' ? (
+        <AppText variant="bodyStrong" color={colors.onHero}>
+          {m.format === 'Test' ? `Need ${Math.max(0, need2)} runs to win` : `Need ${Math.max(0, need2)} from ${ballsLeft} ball${ballsLeft === 1 ? '' : 's'}`}
+        </AppText>
+      ) : null}
   </LinearGradient>);
 }

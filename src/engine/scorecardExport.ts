@@ -22,7 +22,7 @@ export function scorecardBlocks(match: Match): ScorecardBlock[] {
   const paragraph = (text: string) => blocks.push({ kind: 'paragraph', text });
   const table = (headers: string[], rows: (string | number)[][]) => blocks.push({ kind: 'table', headers, rows });
   heading(`${team(match.teamAId)} v ${team(match.teamBId)}`, 1);
-  paragraph(`${new Date(match.createdAt).toLocaleString()} · ${match.format} · Originally ${match.overs} overs per side`);
+  paragraph(`${new Date(match.createdAt).toLocaleString()} · ${match.format} · ${match.format === 'Test' ? 'Unlimited overs per innings' : `Originally ${match.overs} overs per side`}`);
   heading(match.status === 'live' ? 'Match in progress' : match.result?.text ?? 'Match completed', 2);
   paragraph(`${team(match.tossWinnerId)} won the toss and chose to ${match.tossDecision}.`);
   heading('Squads', 3);
@@ -43,7 +43,7 @@ export function scorecardBlocks(match: Match): ScorecardBlock[] {
     const bat = battingCard(inn);
     const yetToBat = (match.squads[inn.battingTeamId] ?? []).filter(id => !bat.some(b => b.id === id));
     heading(`Innings ${index + 1}: ${team(inn.battingTeamId)} — ${total.runs}/${total.wickets} (${oversText(total.legal)} overs)`, 2);
-    paragraph(`${inn.status === 'live' ? 'In progress' : inn.endReason ?? 'Innings complete'} · Allocation: ${inningsOvers(match, inn)} overs${inn.target ? ` · ${inn.targetMethod === 'DLS' ? 'DLS target' : 'Target'}: ${inn.target}` : ''}${inn.dlsStopped ? ` · DLS par: ${inn.target! - 1}` : ''} · Run rate: ${economy(total.runs, total.legal)}`);
+    paragraph(`${inn.status === 'live' ? 'In progress' : inn.endReason ?? 'Innings complete'} · ${match.format === 'Test' ? 'Unlimited overs' : `Allocation: ${inningsOvers(match, inn)} overs`}${inn.target ? ` · ${inn.targetMethod === 'DLS' ? 'DLS target' : 'Target'}: ${inn.target}` : ''}${inn.dlsStopped ? ` · DLS par: ${inn.target! - 1}` : ''} · Run rate: ${economy(total.runs, total.legal)}`);
     const revisions = (match.revisions ?? []).filter(r => r.inningsIndex === index);
     if (revisions.length) {
       heading('Match revisions', 3);

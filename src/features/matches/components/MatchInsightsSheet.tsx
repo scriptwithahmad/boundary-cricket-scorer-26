@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
-import { BarChart3, ChevronLeft, ChevronDown, ChevronUp, Check, CloudRain, Handshake, ListOrdered, LogOut, Timer } from 'lucide-react-native';
+import { BarChart3, ChevronLeft, ChevronDown, ChevronUp, Check, CloudRain, Flag, Handshake, ListOrdered, LogOut, Timer } from 'lucide-react-native';
 import { MatchRevisionForm } from './MatchRevisionForm';
 import { ballRuns, totals, WICKET_LABEL } from '@/src/engine/cricket';
 import type { Ball, Innings, Match } from '@/src/types';
-import { AppText, Card, Segmented, Sheet, Tap } from '@/src/components/ui';
+import { AppText, Card, ConfirmSheet, Segmented, Sheet, Tap } from '@/src/components/ui';
 import { useTheme } from '@/src/theme';
 
 type Page = 'menu' | 'analytics' | 'deliveries' | 'partnerships' | 'overs' | 'dls';
@@ -275,14 +275,17 @@ export function MatchInsightsSheet({
   visible,
   onClose,
   onLeaveScoring,
+  onEndAsDraw,
 }: {
   match: Match;
   visible: boolean;
   onClose: () => void;
   onLeaveScoring: () => void;
+  onEndAsDraw: () => void;
 }) {
   const { colors, isDark } = useTheme();
   const [page, setPage] = useState<Page>('menu');
+  const [drawConfirm, setDrawConfirm] = useState(false);
   const [inningsIndex, setInningsIndex] = useState(String(Math.max(0, match.innings.length - 1)));
 
   useEffect(() => {
@@ -304,7 +307,7 @@ export function MatchInsightsSheet({
   const selectPage = (nextPage: Page) => setPage(nextPage);
   const returnToMenu = () => setPage('menu');
 
-  return (
+  return (<>
     <Sheet
       visible={visible}
       onClose={onClose}
@@ -331,10 +334,17 @@ export function MatchInsightsSheet({
             description="Runs and balls for each pair"
             onPress={() => selectPage('partnerships')}
           />
-          {match.status === 'live' ? <>
+          {match.status === 'live' && match.format !== 'Test' ? <>
             <MenuOption icon={Timer} title="Edit overs" description="Revise overs after rain, delays or other changes" onPress={() => selectPage('overs')} />
             <MenuOption icon={CloudRain} title="DLS method" description="Apply an official revised target or par score" onPress={() => selectPage('dls')} />
           </> : null}
+          {match.status === 'live' && match.format === 'Test' ? <MenuOption
+            icon={Flag}
+            title="End match as a draw"
+            description="Use when play ends without a result"
+            onPress={() => setDrawConfirm(true)}
+            danger
+          /> : null}
           <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 4 }} />
           <MenuOption
             icon={LogOut}
@@ -461,5 +471,13 @@ export function MatchInsightsSheet({
         </View>
       )}
     </Sheet>
-  );
+    <ConfirmSheet
+      visible={drawConfirm}
+      title="End this match as a draw?"
+      message="The Test match will be marked complete with a drawn result."
+      confirmLabel="End as draw"
+      onCancel={() => setDrawConfirm(false)}
+      onConfirm={() => { setDrawConfirm(false); onEndAsDraw(); }}
+    />
+  </>);
 }

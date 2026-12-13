@@ -67,9 +67,13 @@ export function FormatStep({ controller }: { controller: Props }) {
           </View>
         </Card>
       ) : null}
-      <AppText variant="caption" color="textMuted" style={{ textAlign: 'center', marginTop: 4 }}>
+      {format === 'Test' ? <Card style={{ gap: 6 }}>
+        <AppText variant="bodyStrong">Standard Test match</AppText>
+        <AppText variant="caption" color="textMuted">Each side plays two innings with no over limit. Teams use 11 players, and a 200-run first-innings lead makes the follow-on available.</AppText>
+      </Card> : null}
+      {format !== 'Test' ? <AppText variant="caption" color="textMuted" style={{ textAlign: 'center', marginTop: 4 }}>
         Each bowler can bowl up to {bowlerLimit} over{bowlerLimit === 1 ? '' : 's'}.
-      </AppText>
+      </AppText> : null}
     </View>
   ) : null);
 }

@@ -132,10 +132,10 @@ export function createPalette(themeColor: ThemeColor, isDark: boolean): Palette 
 
 export const fonts = {
   regular: 'PlusJakartaSans_400Regular',
-  medium: 'PlusJakartaSans_500Medium',
-  semibold: 'PlusJakartaSans_600SemiBold',
+  medium: 'PlusJakartaSans_400Regular',
+  semibold: 'PlusJakartaSans_700Bold',
   bold: 'PlusJakartaSans_700Bold',
-  extrabold: 'PlusJakartaSans_800ExtraBold',
+  extrabold: 'PlusJakartaSans_700Bold',
 };
 
 export const radius = { sm: 8, md: 12, lg: 16, xl: 24, pill: 999 };

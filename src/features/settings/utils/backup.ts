@@ -31,7 +31,7 @@ export function isMatch(value: unknown): value is Match {
     isRecord(value) &&
     typeof value.id === 'string' &&
     typeof value.createdAt === 'number' &&
-    ['T20', 'ODI', 'Custom'].includes(String(value.format)) &&
+    ['Test', 'T20', 'ODI', 'Custom'].includes(String(value.format)) &&
     typeof value.overs === 'number' &&
     typeof value.teamAId === 'string' &&
     typeof value.teamBId === 'string' &&

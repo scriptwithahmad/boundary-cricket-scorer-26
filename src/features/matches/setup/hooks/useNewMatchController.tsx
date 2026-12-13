@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
-import { Check, ChevronDown, ChevronUp, Flag, Swords, Zap } from 'lucide-react-native';
+import { Check, ChevronDown, ChevronUp, Flag, Swords, Trophy, Zap } from 'lucide-react-native';
 import { AppText, SectionHeader, Tap } from '@/src/components/ui';
 import { Avatar } from '@/src/components/cricket/Avatar';
 import { PlayerRow } from '@/src/features/players/components/PlayerRow';
@@ -22,7 +22,7 @@ export function useNewMatchController() {
   const fixture = tournament?.fixtures.find(f => f.id === fixtureId);
   const [step, setStep] = useState(0);
   const [openTeams, setOpenTeams] = useState({ A: true, B: true });
-  const [format, setFormat] = useState<Format>(tournament?.format ?? (fmtParam === 'ODI' ? 'ODI' : fmtParam === 'Custom' ? 'Custom' : 'T20'));
+  const [format, setFormat] = useState<Format>(tournament?.format ?? (fmtParam === 'Test' ? 'Test' : fmtParam === 'ODI' ? 'ODI' : fmtParam === 'Custom' ? 'Custom' : 'T20'));
   const [customOvers, setCustomOvers] = useState(tournament?.overs ?? 10);
   const [customBowlerLimit, setCustomBowlerLimit] = useState<number | null>(null);
   const [allowConsecutiveOvers, setAllowConsecutiveOvers] = useState(false);
@@ -105,8 +105,8 @@ export function useNewMatchController() {
     flipCoin();
   };
 
-  const overs = format === 'T20' ? 20 : format === 'ODI' ? 50 : customOvers;
-  const bowlerLimit = format === 'Custom'
+  const overs = format === 'Test' ? 0 : format === 'T20' ? 20 : format === 'ODI' ? 50 : customOvers;
+  const bowlerLimit = format === 'Test' ? 0 : format === 'Custom'
     ? Math.min(overs, customBowlerLimit ?? Math.max(1, Math.ceil(overs / 5)))
     : Math.max(1, Math.ceil(overs / 5));
   const playersOf = (tid: string | null) => store.players.filter((p) => p.teamId === tid);
@@ -146,8 +146,9 @@ export function useNewMatchController() {
     else if (list.length < MAX_SQUAD) set([...list, pid]);
   };
 
-  const teamsReady = !!teamA && !!teamB && playersOf(teamA).length >= 2 && playersOf(teamB).length >= 2;
-  const squadsReady = squadA.length >= 2 && squadB.length >= 2;
+  const requiredPlayers = format === 'Test' ? 11 : 2;
+  const teamsReady = !!teamA && !!teamB && playersOf(teamA).length >= requiredPlayers && playersOf(teamB).length >= requiredPlayers;
+  const squadsReady = format === 'Test' ? squadA.length === 11 && squadB.length === 11 : squadA.length >= 2 && squadB.length >= 2;
   const canNext = step === 0 ? true : step === 1 ? teamsReady : step === 2 ? squadsReady : true;
 
   const start = () => {
@@ -158,7 +159,7 @@ export function useNewMatchController() {
       fixtureId,
       format,
       overs,
-      bowlerOversLimit: bowlerLimit,
+      bowlerOversLimit: format === 'Test' ? undefined : bowlerLimit,
       allowConsecutiveOvers: format === 'Custom' && allowConsecutiveOvers,
       teamAId: teamA,
       teamBId: teamB,
@@ -171,6 +172,7 @@ export function useNewMatchController() {
   };
 
   const formats: { f: Format; title: string; sub: string; icon: any }[] = [
+    { f: 'Test', title: 'Test', sub: '4 innings · unlimited overs · 200-run follow-on', icon: Trophy },
     { f: 'T20', title: 'T20', sub: '20 overs a side · fast and furious', icon: Zap },
     { f: 'ODI', title: 'ODI', sub: '50 overs a side · the full story', icon: Flag },
     { f: 'Custom', title: 'Custom', sub: 'Pick your own number of overs', icon: Swords },
@@ -225,9 +227,9 @@ export function useNewMatchController() {
             );
           })}
         </View>
-        {squad.length < 2 ? (
+        {squad.length < requiredPlayers ? (
           <AppText variant="caption" color="danger" style={{ marginTop: 8 }}>
-            Pick at least 2 players.
+            {format === 'Test' ? 'Select all 11 players for a Test innings.' : 'Pick at least 2 players.'}
           </AppText>
         ) : null}
       </View>

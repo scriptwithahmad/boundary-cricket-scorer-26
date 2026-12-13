@@ -20,7 +20,7 @@ export interface Player {
   role: Role;
 }
 
-export type Format = 'T20' | 'ODI' | 'Custom';
+export type Format = 'Test' | 'T20' | 'ODI' | 'Custom';
 export type ExtraType = 'wd' | 'nb' | 'b' | 'lb';
 export type WicketKind = 'bowled' | 'caught' | 'lbw' | 'runout' | 'stumped' | 'hitwicket' | 'timedout' | 'hittwice' | 'retiredout' | 'obstructing';
 
@@ -88,6 +88,7 @@ export interface MatchResult {
 }
 
 export interface Match {
+  followOnEnforced?: boolean;
   secondInningsOvers?: number;
   revisions?: {
     inningsIndex: number;

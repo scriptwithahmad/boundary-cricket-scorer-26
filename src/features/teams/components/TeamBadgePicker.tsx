@@ -39,7 +39,7 @@ export function TeamBadgePicker({ value, onChange, color, name, showLabel = true
         <View style={{ flex: 1 }}>
           <Button label={busy ? 'Preparing image…' : photoUri ? 'Change team badge' : 'Upload from device'} icon={ImagePlus} variant="secondary" size="sm" style={{ flex: 1 }} labelStyle={{ fontSize: 12, fontFamily: fonts.medium }} disabled={busy} onPress={choosePhoto} />
         </View>
-        {photoUri ? <Button label="Remove" size="sm" variant="ghost" full={false} labelStyle={{ fontSize: 12, fontFamily: fonts.medium }} disabled={busy} onPress={() => onPhotoChange(undefined)} /> : null}
+        {photoUri ? <Button label="Remove" size="sm" variant="danger" full={false} labelStyle={{ fontSize: 12, fontFamily: fonts.medium }} disabled={busy} onPress={() => onPhotoChange(undefined)} /> : null}
       </View>
       {error ? <AppText variant="caption" color="danger">{error}</AppText> : null}
       <View onLayout={event => setWidth(event.nativeEvent.layout.width)} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 }}>

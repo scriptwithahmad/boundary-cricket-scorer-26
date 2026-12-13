@@ -90,10 +90,10 @@ export function TossStep({ controller }: { controller: Props }) {
       </View>
       <Card style={{ marginTop: 8, gap: 4 }}>
         <AppText variant="caption" color="textMuted">
-          {format === 'Custom' ? `${overs}-over match` : format}
+          {format === 'Test' ? 'Test match · 4 innings' : format === 'Custom' ? `${overs}-over match` : format}
         </AppText>
         <AppText variant="caption" color="textMuted">
-          Maximum {bowlerLimit} overs per bowler. {format === 'Custom' && allowConsecutiveOvers ? 'Consecutive overs allowed.' : 'Bowlers alternate overs.'}
+          {format === 'Test' ? 'No over limit. Teams may choose to enforce the follow-on after a 200-run lead.' : `Maximum ${bowlerLimit} overs per bowler. ${format === 'Custom' && allowConsecutiveOvers ? 'Consecutive overs allowed.' : 'Bowlers alternate overs.'}`}
         </AppText>
         <AppText variant="bodyStrong">
           {teamName(teamA)} v {teamName(teamB)}

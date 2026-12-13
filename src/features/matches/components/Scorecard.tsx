@@ -63,7 +63,7 @@ export function InningsScorecard({ match, inningsIndex }: { match: Match; inning
         </View>
 
         <AppText variant="caption" color="textMuted">
-          Allocation: {inningsOvers(match, inn)} overs{inn.target !== undefined ? ` · ${inn.targetMethod === 'DLS' ? 'DLS target' : 'Target'}: ${inn.target}` : ''}
+          {match.format === 'Test' ? 'Unlimited overs' : `Allocation: ${inningsOvers(match, inn)} overs`}{inn.target !== undefined ? ` · ${inn.targetMethod === 'DLS' ? 'DLS target' : 'Target'}: ${inn.target}` : ''}
           {inn.dlsStopped ? ` · Play ended at DLS par ${inn.target! - 1}` : ''}
         </AppText>
         {(match.revisions ?? []).filter(r => r.inningsIndex === inningsIndex).map((revision, index) => (

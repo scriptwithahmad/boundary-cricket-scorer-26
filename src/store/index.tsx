@@ -6,7 +6,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { assignCaptains } from './captains';
 import { defaultPreferences, normalizePreferences, type AppPreferences } from './preferences';
 import type { AppData, Match, NewMatchConfig, Player, Role, Team, Tournament } from '../types';
-import { applyBall, BallInput, careerStats, Career, createMatch as buildMatch, endInnings, setCrease, setPlayerOfMatch as choosePlayerOfMatch, startNextInnings, swapStrike, uid, undoBall } from '../engine/cricket';
+import type { TeamBadge } from '../types/teamBadge';
+import { applyBall, BallInput, careerStats, Career, createMatch as buildMatch, endInnings, endTestAsDraw, setCrease, setPlayerOfMatch as choosePlayerOfMatch, startNextInnings, swapStrike, uid, undoBall } from '../engine/cricket';
 import { darkColors } from '../theme';
 
 const KEY = 'boundary:data:v1';
@@ -25,6 +26,7 @@ interface StoreApi extends AppData, AppPreferences {
   setKeepScreenAwake: (enabled: boolean) => void;
   setHapticVibration: (enabled: boolean) => void;
   setPlaySound: (enabled: boolean) => void;
+  startDemoMatch: () => string;
   addTeam: (
     name: string,
     short: string,
@@ -43,6 +45,7 @@ interface StoreApi extends AppData, AppPreferences {
     role: Role,
     photoUri?: string,
   ) => void;
+  addPlayerToMatch: (matchId: string, teamId: string, name: string, role: Role) => string;
   updatePlayer: (
     id: string,
     patch: Partial<Pick<Player, 'name' | 'role' | 'photoUri'>>,
@@ -61,8 +64,9 @@ interface StoreApi extends AppData, AppPreferences {
   score: (matchId: string, input: BallInput) => void;
   undo: (matchId: string) => void;
   swapStrike: (matchId: string) => void;
-  nextInnings: (matchId: string) => void;
+  nextInnings: (matchId: string, enforceFollowOn?: boolean) => void;
   endInnings: (matchId: string) => void;
+  endTestAsDraw: (matchId: string) => void;
   setPlayerOfMatch: (matchId: string, playerId: string) => void;
   deleteMatch: (matchId: string) => void;
   replaceData: (data: AppData) => void;
@@ -87,12 +91,14 @@ const DEMO: {
   name: string;
   short: string;
   color: string;
+  badge: TeamBadge;
   players: [string, Role][];
 }[] = [
   {
     name: 'Pakistan',
     short: 'PAK',
     color: '#006629',
+    badge: 'lion-royal',
     players: [
       ['Sahibzada Farhan', 'Batter'],
       ['Saim Ayub', 'All-rounder'],
@@ -111,6 +117,7 @@ const DEMO: {
     name: 'Harbour Hawks',
     short: 'HAW',
     color: '#34C77B',
+    badge: 'hawk-blue',
     players: [
       ['Arjun Rao', 'Batter'],
       ['Liam Fletcher', 'Batter'],
@@ -262,6 +269,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             { id: uid(), teamId, name: name.trim(), role, photoUri },
           ],
         })),
+      addPlayerToMatch: (matchId, teamId, name, role) => {
+        const playerName = name.trim();
+        const match = ref.current.matches.find((item) => item.id === matchId);
+        if (!match || !playerName || !match.teams[teamId]) throw new Error('Enter a player name for one of the teams in this match.');
+        const id = uid();
+        const player: Player = { id, teamId, name: playerName, role };
+        setData((d) => ({
+          ...d,
+          players: [...d.players, player],
+          matches: d.matches.map((item) => item.id === matchId ? {
+            ...item,
+            squads: { ...item.squads, [teamId]: [...(item.squads[teamId] ?? []), id] },
+            players: { ...item.players, [id]: { name: playerName, teamId, role } },
+          } : item),
+        }));
+        return id;
+      },
       updatePlayer: (id, patch) =>
         setData((d) => ({
           ...d,
@@ -283,6 +307,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
               name: t.name,
               short: t.short,
               color: t.color,
+              badge: t.badge,
               createdAt: Date.now(),
             });
             t.players.forEach(([name, role]) =>
@@ -291,6 +316,54 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           });
           return { ...d, teams, players };
         }),
+      startDemoMatch: () => {
+        const teams = [...ref.current.teams];
+        const players = [...ref.current.players];
+        const demoTeamIds: string[] = [];
+        const demoSquads: string[][] = [];
+
+        DEMO.forEach((demo) => {
+          let team = teams.find((item) => item.name === demo.name && item.short === demo.short);
+          if (!team) {
+            team = { id: uid(), name: demo.name, short: demo.short, color: demo.color, badge: demo.badge, createdAt: Date.now() };
+            teams.push(team);
+          }
+          demoTeamIds.push(team.id);
+
+          const squad = demo.players.map(([name, role]) => {
+            let player = players.find((item) => item.teamId === team!.id && item.name === name);
+            if (!player) {
+              player = { id: uid(), teamId: team!.id, name, role };
+              players.push(player);
+            }
+            return player.id;
+          });
+          demoSquads.push(squad);
+        });
+
+        const teamAId = demoTeamIds[0];
+        const teamBId = demoTeamIds[1];
+        const firstBowler = players.find(player => player.teamId === teamBId && player.role === 'Bowler')?.id ?? demoSquads[1][0];
+        let match = buildMatch({
+          format: 'T20', overs: 20, teamAId, teamBId,
+          squadA: demoSquads[0], squadB: demoSquads[1],
+          tossWinnerId: teamAId, decision: 'bat',
+        }, teams, players);
+        match = setCrease(match, { striker: demoSquads[0][0], nonStriker: demoSquads[0][1], bowler: firstBowler });
+        for (const runs of [4, 1, 0, 2, 6]) match = applyBall(match, { runs });
+
+        const teamIds = new Set(ref.current.teams.map(team => team.id));
+        const playerIds = new Set(ref.current.players.map(player => player.id));
+        const addedTeams = teams.filter(team => !teamIds.has(team.id));
+        const addedPlayers = players.filter(player => !playerIds.has(player.id));
+        setData(data => ({
+          ...data,
+          teams: [...data.teams, ...addedTeams],
+          players: [...data.players, ...addedPlayers],
+          matches: [match, ...data.matches],
+        }));
+        return match.id;
+      },
       createMatch: (cfg) => {
         let newFixture: Tournament['fixtures'][number] | undefined;
         if (cfg.tournamentId) {
@@ -325,8 +398,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       score: (id, input) => mutate(id, (m) => applyBall(m, input)),
       undo: (id) => mutate(id, undoBall),
       swapStrike: (id) => mutate(id, swapStrike),
-      nextInnings: (id) => mutate(id, startNextInnings),
+      nextInnings: (id, enforceFollowOn) => mutate(id, m => startNextInnings(m, enforceFollowOn)),
       endInnings: (id) => mutate(id, endInnings),
+      endTestAsDraw: (id) => mutate(id, endTestAsDraw),
       setPlayerOfMatch: (id, playerId) =>
         mutate(id, (m) => choosePlayerOfMatch(m, playerId)),
       deleteMatch: (id) =>

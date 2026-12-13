@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { ArrowLeftRight, ClipboardList, Flag, MoreVertical, Trophy, Undo2, UserPlus } from 'lucide-react-native';
+import { totals } from '@/src/engine/cricket';
 import { AppText, Button, Card, IconButton, Tap } from '@/src/components/ui';
 import { fonts } from '@/src/theme';
 import type { useScoringController } from '../hooks/useScoringController';
@@ -11,6 +12,8 @@ type Props = Pick<NonNullable<ReturnType<typeof useScoringController>>, 'router'
 
 export function ScoringControls({ controller }: { controller: Props }) {
   const { router, colors, store, compact, inn, t, need, extra, setExtra, setConfirmEnd, m, batTeam, bowlTeam, openPlayerPicker, live, live1Done, onRun, openWicket, openRare, extrasOptions, hint } = controller;
+  const followOnLead = m.format === 'Test' && m.innings.length === 2 ? totals(m.innings[0]).runs - totals(m.innings[1]).runs : 0;
+  const nextTestInnings = ['2nd', '3rd', '4th'][m.innings.length - 1] ?? 'next';
   return (<View style={{ marginTop: live && inn.status === 'live' ? 'auto' : 0 }}>
     <Animated.View entering={FadeInDown.duration(300)} style={{ marginTop: compact ? 12 : 24, gap: compact ? 8 : 12 }}>
       {!live ? (
@@ -40,10 +43,22 @@ export function ScoringControls({ controller }: { controller: Props }) {
           <AppText variant="title">
             {batTeam.name} {t.runs}/{t.wickets}
           </AppText>
-          <AppText variant="body" color="textMuted">
-            {bowlTeam.name} need {t.runs + 1} to win from {m.secondInningsOvers ?? m.overs} overs.
-          </AppText>
-          <Button label="Start 2nd innings" variant="primary" onPress={() => store.nextInnings(m.id)} />
+          {m.format === 'Test' ? <>
+            <AppText variant="body" color="textMuted">
+              {m.innings.length === 2 && followOnLead >= 200
+                ? `${bowlTeam.name} lead by ${followOnLead} runs. Enforce the follow-on against ${batTeam.name}?`
+                : `Continue the four-innings Test match. No over limit applies.`}
+            </AppText>
+            {m.innings.length === 2 && followOnLead >= 200 ? <>
+              <Button label="Enforce follow-on" variant="primary" onPress={() => store.nextInnings(m.id, true)} />
+              <Button label={`Start ${nextTestInnings} innings`} variant="secondary" onPress={() => store.nextInnings(m.id)} />
+            </> : <Button label={`Start ${nextTestInnings} innings`} variant="primary" onPress={() => store.nextInnings(m.id)} />}
+          </> : <>
+            <AppText variant="body" color="textMuted">
+              {bowlTeam.name} need {t.runs + 1} to win from {m.secondInningsOvers ?? m.overs} overs.
+            </AppText>
+            <Button label="Start 2nd innings" variant="primary" onPress={() => store.nextInnings(m.id)} />
+          </>}
           <Button label="Undo last ball" variant="secondary" icon={Undo2} onPress={() => store.undo(m.id)} />
         </Card>
       ) : need ? (
@@ -104,11 +119,11 @@ export function ScoringControls({ controller }: { controller: Props }) {
             <View style={{ flex: 1.2 }}>
               <Tap
                 onPress={() => setConfirmEnd(true)}
-                accessibilityLabel="End innings"
+                accessibilityLabel={m.format === 'Test' ? 'Declare innings' : 'End innings'}
                 style={{ height: 38, paddingHorizontal: 8, borderRadius: 24, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 }}
               >
                 <Flag size={14} color={colors.text} />
-                <AppText variant="bodyStrong" numberOfLines={1} style={{ fontSize: 12, flexShrink: 1 }}>End innings</AppText>
+                <AppText variant="bodyStrong" numberOfLines={1} style={{ fontSize: 12, flexShrink: 1 }}>{m.format === 'Test' ? 'Declare' : 'End innings'}</AppText>
               </Tap>
             </View>
           </View>

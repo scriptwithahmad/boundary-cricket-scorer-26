@@ -41,7 +41,7 @@ export function AppearanceTabs({
     const nextPosition = selectedIndex * segmentWidth;
     indicatorX.value = reduceMotion
       ? nextPosition
-      : withTiming(nextPosition, { duration: 220, easing: Easing.out(Easing.cubic) });
+      : withTiming(nextPosition, { duration: 240, easing: Easing.out(Easing.cubic) });
   }, [indicatorX, mode, reduceMotion, segmentWidth, selectedIndex]);
 
   return (
@@ -57,7 +57,7 @@ export function AppearanceTabs({
         pointerEvents="none"
         style={[
           styles.appearanceIndicator,
-          { width: segmentWidth, backgroundColor: colors.primarySoft },
+          { width: segmentWidth, backgroundColor: colors.primary },
           indicatorStyle,
         ]}
       />
@@ -73,10 +73,10 @@ export function AppearanceTabs({
               accessibilityState={{ selected }}
               style={styles.appearanceTab}
             >
-              <Icon size={17} color={selected ? colors.primary : colors.textMuted} strokeWidth={2.2} />
+              <Icon size={17} color={selected ? colors.onPrimary : colors.textMuted} strokeWidth={2.2} />
               <AppText
                 variant="bodyStrong"
-                color={selected ? 'primary' : 'textMuted'}
+                color={selected ? colors.onPrimary : colors.textMuted}
                 style={styles.appearanceTabLabel}
                 numberOfLines={1}
               >

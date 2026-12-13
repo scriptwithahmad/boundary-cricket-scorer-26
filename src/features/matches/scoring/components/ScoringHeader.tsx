@@ -8,9 +8,10 @@ type Props = Pick<NonNullable<ReturnType<typeof useScoringController>>, 'router'
 
 export function ScoringHeader({ controller }: { controller: Props }) {
   const { router, setInsightsOpen, m, inningsNo } = controller;
+  const inningsLabel = ['1st', '2nd', '3rd', '4th'][inningsNo - 1] ?? `${inningsNo}th`;
   return (<ScreenHeader
     title={`${m.teams[m.teamAId].short} v ${m.teams[m.teamBId].short}`}
-    subtitle={`${m.revisions?.length || m.format === 'Custom' ? `${inningsOvers(m)} overs` : m.format} · ${inningsNo === 1 ? '1st' : '2nd'} innings`}
+    subtitle={`${m.format === 'Test' ? 'Test match' : m.revisions?.length || m.format === 'Custom' ? `${inningsOvers(m)} overs` : m.format} · ${inningsLabel} innings`}
     back
     right={
       <View style={{ flexDirection: 'row', gap: 8 }}>

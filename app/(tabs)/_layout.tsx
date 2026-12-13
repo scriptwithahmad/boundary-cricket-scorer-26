@@ -13,6 +13,7 @@ export default function TabLayout() {
       screenListeners={{ tabPress: () => haptic.tap() }}
       screenOptions={{
         headerShown: false,
+        animation: 'shift',
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textFaint,
         tabBarLabelPosition: 'below-icon',

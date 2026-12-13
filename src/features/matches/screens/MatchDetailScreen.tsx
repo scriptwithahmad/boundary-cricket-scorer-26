@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Play, Swords, Trash2, Trophy } from 'lucide-react-native';
-import { AppText, Button, ConfirmSheet, EmptyState, Screen, ScreenHeader, Segmented } from '@/src/components/ui';
+import { AppText, Button, ConfirmSheet, EmptyState, Screen, ScreenHeader, Segmented, SwipePages } from '@/src/components/ui';
 import { InningsScorecard } from '@/src/features/matches/components/Scorecard';
 import { MatchAwards } from '@/src/features/matches/components/MatchAwards';
 import { DownloadScorecard } from '@/src/features/matches/components/DownloadScorecard';
@@ -69,10 +69,17 @@ export default function MatchDetail() {
           options={match.innings.map((inn, i) => ({ label: `${match.teams[inn.battingTeamId].short} innings`, value: String(i) }))}
         />
       </View>
-      <InningsScorecard match={match} inningsIndex={Number(tab)} />
+      <SwipePages
+        values={match.innings.map((_, index) => String(index))}
+        value={tab}
+        onChange={setTab}
+        scrollPages={false}
+      >
+        {inningsTab => <InningsScorecard match={match} inningsIndex={Number(inningsTab)} />}
+      </SwipePages>
 
-      <View style={{ marginTop: 32, alignItems: 'center' }}>
-        <Button label="Delete match" variant="ghost" size="sm" icon={Trash2} full={false} onPress={() => setConfirm(true)} />
+      <View style={{ marginTop: 32, alignItems: 'flex-end' }}>
+        <Button label="Delete match" variant="danger" size="sm" icon={Trash2} full={false} style={{ alignSelf: 'flex-end' }} onPress={() => setConfirm(true)} />
       </View>
       <ConfirmSheet
         visible={confirm}

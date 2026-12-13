@@ -38,8 +38,9 @@ export function totals(inn: Innings) {
 }
 
 export const maxWickets = (m: Match, inn: Innings) => Math.max(1, (m.squads[inn.battingTeamId]?.length ?? 2) - 1);
-export const inningsOvers = (m: Match, inn: Innings = currentInnings(m)) => inn.oversLimit ?? m.overs;
+export const inningsOvers = (m: Match, inn: Innings = currentInnings(m)) => m.format === 'Test' ? Infinity : inn.oversLimit ?? m.overs;
 export const bowlerOverLimit = (m: Match) => {
+  if (m.format === 'Test') return Infinity;
   const overs = inningsOvers(m);
   const limit = m.format !== 'Custom' && m.revisions?.length ? Math.ceil(overs / 5) : m.bowlerOversLimit ?? Math.ceil(overs / 5);
   return Math.max(1, Math.min(overs, limit));
@@ -322,7 +323,7 @@ export function needOf(m: Match): Need {
 function doneReason(m: Match, inn: Innings): string | null {
   const t = totals(inn);
   if (t.wickets >= maxWickets(m, inn)) return 'All out';
-  if (t.legal >= inningsOvers(m, inn) * 6) return 'Overs completed';
+  if (m.format !== 'Test' && t.legal >= inningsOvers(m, inn) * 6) return 'Overs completed';
   if (inn.target !== undefined && t.runs >= inn.target) return 'Target reached';
   return null;
 }
@@ -365,6 +366,7 @@ export interface MatchRevisionInput {
 
 export function reviseMatch(m: Match, input: MatchRevisionInput): Match {
   if (m.status !== 'live') throw new Error('Only live matches can be revised.');
+  if (m.format === 'Test') throw new Error('Test innings do not have an over limit.');
   const inn = currentInnings(m);
   const t = totals(inn);
   if (!Number.isInteger(input.overs) || input.overs < 1 || input.overs > 50 || input.overs * 6 < t.legal) {
@@ -398,6 +400,11 @@ export function reviseMatch(m: Match, input: MatchRevisionInput): Match {
 }
 
 function finalize(m: Match): Match {
+  if (m.format === 'Test') {
+    const result = testResult(m);
+    if (result) return { ...m, status: 'completed', result: { ...result, playerOfMatchId: matchAwards(m).playerOfMatchId ?? undefined } };
+    return m;
+  }
   if (m.innings.length === 2 && m.innings[1].status === 'done') {
     return {
       ...m,
@@ -406,6 +413,37 @@ function finalize(m: Match): Match {
     };
   }
   return m;
+}
+
+function testResult(m: Match): Pick<NonNullable<Match['result']>, 'winnerId' | 'text'> | null {
+  const innings = m.innings;
+  const teamA = m.teamAId;
+  const teamB = m.teamBId;
+  const name = (id: string) => m.teams[id]?.name ?? 'Team';
+  const runsFor = (teamId: string) => innings
+    .filter(inn => inn.battingTeamId === teamId)
+    .reduce((sum, inn) => sum + totals(inn).runs, 0);
+
+  if (innings.length === 3 && innings[2].status === 'done') {
+    const runsA = runsFor(teamA);
+    const runsB = runsFor(teamB);
+    if (m.followOnEnforced && runsA > runsB) {
+      return { winnerId: teamA, text: `${name(teamA)} won by an innings and ${runsA - runsB} run${runsA - runsB === 1 ? '' : 's'}` };
+    }
+    if (!m.followOnEnforced && runsB > runsA) return { winnerId: teamB, text: `${name(teamB)} won by an innings and ${runsB - runsA} run${runsB - runsA === 1 ? '' : 's'}` };
+    return null;
+  }
+
+  if (innings.length < 4 || innings[3].status !== 'done') return null;
+  const runsA = runsFor(teamA);
+  const runsB = runsFor(teamB);
+  if (runsA === runsB) return { winnerId: null, text: 'Match tied' };
+  const winnerId = runsA > runsB ? teamA : teamB;
+  if (innings[3].battingTeamId === winnerId) {
+    const wicketsLeft = maxWickets(m, innings[3]) - totals(innings[3]).wickets;
+    return { winnerId, text: `${name(winnerId)} won by ${wicketsLeft} wicket${wicketsLeft === 1 ? '' : 's'}` };
+  }
+  return { winnerId, text: `${name(winnerId)} won by ${Math.abs(runsA - runsB)} run${Math.abs(runsA - runsB) === 1 ? '' : 's'}` };
 }
 
 export function setPlayerOfMatch(m: Match, playerId: string): Match {
@@ -584,17 +622,55 @@ export function undoBall(m: Match): Match {
   return finalize({ ...replaceLast(m, next), status: 'live', result: undefined });
 }
 
-export function startNextInnings(m: Match): Match {
-  if (m.innings.length !== 1 || m.innings[0].status !== 'done') return m;
-  const first = m.innings[0];
-  const target = totals(first).runs + 1;
-  return { ...m, innings: [...m.innings, { ...freshInnings(first.bowlingTeamId, first.battingTeamId, target), oversLimit: m.secondInningsOvers ?? m.overs }] };
+export function startNextInnings(m: Match, enforceFollowOn = false): Match {
+  const innings = m.innings;
+  const current = currentInnings(m);
+  if (m.status !== 'live' || current.status !== 'done') return m;
+  if (m.format !== 'Test') {
+    if (innings.length !== 1) return m;
+    const first = innings[0];
+    const target = totals(first).runs + 1;
+    return { ...m, innings: [...innings, { ...freshInnings(first.bowlingTeamId, first.battingTeamId, target), oversLimit: m.secondInningsOvers ?? m.overs }] };
+  }
+  if (innings.length >= 4) return m;
+
+  let battingTeamId: string;
+  let target: number | undefined;
+  let followOnEnforced = m.followOnEnforced;
+  if (innings.length === 1) {
+    battingTeamId = innings[0].bowlingTeamId;
+  } else if (innings.length === 2) {
+    const firstLead = totals(innings[0]).runs - totals(innings[1]).runs;
+    const useFollowOn = enforceFollowOn && firstLead >= 200;
+    battingTeamId = useFollowOn ? innings[1].battingTeamId : innings[0].battingTeamId;
+    followOnEnforced = useFollowOn;
+  } else {
+    battingTeamId = current.bowlingTeamId;
+    const battingRuns = innings.filter(inn => inn.battingTeamId === battingTeamId).reduce((sum, inn) => sum + totals(inn).runs, 0);
+    const bowlingRuns = innings.filter(inn => inn.battingTeamId !== battingTeamId).reduce((sum, inn) => sum + totals(inn).runs, 0);
+    target = bowlingRuns - battingRuns + 1;
+  }
+  const bowlingTeamId = battingTeamId === m.teamAId ? m.teamBId : m.teamAId;
+  return {
+    ...m,
+    followOnEnforced,
+    innings: [...innings, freshInnings(battingTeamId, bowlingTeamId, target)],
+  };
 }
 
 export function endInnings(m: Match): Match {
   const inn = currentInnings(m);
   if (m.status !== 'live' || inn.status === 'done') return m;
   return finalize(replaceLast(m, { ...inn, status: 'done', endReason: 'Innings closed' }));
+}
+
+export function endTestAsDraw(m: Match): Match {
+  if (m.format !== 'Test' || m.status !== 'live') return m;
+  return {
+    ...m,
+    status: 'completed',
+    result: { winnerId: null, text: 'Match drawn', playerOfMatchId: matchAwards(m).playerOfMatchId ?? undefined },
+  };
 }
 
 /* ---------- career statistics ---------- */

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Check, Crown, ChevronRight, Pencil, Plus, Swords, Trash2, UserPlus } from 'lucide-react-native';
-import { AppText, Badge, Button, Card, Chip, ConfirmSheet, EmptyState, Field, IconButton, Screen, ScreenHeader, SectionHeader, Segmented, Sheet } from '@/src/components/ui';
+import { AppText, Badge, Button, Card, Chip, ConfirmSheet, EmptyState, Field, IconButton, Screen, ScreenHeader, SectionHeader, Segmented, Sheet, SwipePages } from '@/src/components/ui';
 import { Avatar } from '@/src/components/cricket/Avatar';
 import { PlayerRow } from '@/src/features/players/components/PlayerRow';
 import { PlayerPhotoEditor } from '@/src/features/players/components/PlayerPhotoEditor';
@@ -12,6 +12,8 @@ import type { TeamBadge } from '@/src/types/teamBadge';
 import { useStore, makeShort } from '@/src/store';
 import { ROLES, Role } from '@/src/types';
 import { useTheme } from '@/src/theme';
+
+const TEAM_TABS = ['squad', 'head-to-head', 'meetings'] as const;
 
 export default function TeamDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -23,7 +25,7 @@ export default function TeamDetail() {
     .sort((a, b) => Number(b.id === team?.captainId) - Number(a.id === team?.captainId));
 
   const [playerOpen, setPlayerOpen] = useState(false);
-  const [teamTab, setTeamTab] = useState<'head-to-head' | 'meetings' | 'squad'>('squad');
+  const [teamTab, setTeamTab] = useState<(typeof TEAM_TABS)[number]>('squad');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [pName, setPName] = useState('');
   const [pRole, setPRole] = useState<Role>('Batter');
@@ -119,9 +121,9 @@ export default function TeamDetail() {
       <View style={{ marginTop: 14, marginBottom: 6 }}>
         <Segmented
           options={[
-            { label: 'Squad', value: 'squad', flex: 0.7 },
-            { label: 'Head to Head', value: 'head-to-head', flex: 1.15 },
-            { label: 'Recent meetings', value: 'meetings', flex: 1.35 },
+            { label: 'Squad', value: 'squad' },
+            { label: 'Record', value: 'head-to-head' },
+            { label: 'Meetings', value: 'meetings' },
           ]}
           value={teamTab}
           onChange={setTeamTab}
@@ -129,11 +131,8 @@ export default function TeamDetail() {
         />
       </View>
 
-      <View style={{ display: teamTab === 'squad' ? 'none' : 'flex' }}>
-        <HeadToHead key={team.id} team={team} section={teamTab === 'meetings' ? 'meetings' : 'record'} />
-      </View>
-
-      <View style={{ display: teamTab === 'squad' ? 'flex' : 'none' }}>
+      <SwipePages values={TEAM_TABS} value={teamTab} onChange={setTeamTab} scrollPages={false}>
+        {page => page === 'squad' ? <View>
         <SectionHeader title="Squad" action={<Button label="Add player" icon={UserPlus} size="sm" variant="soft" full={false} onPress={openAdd} />} />
         {players.length === 0 ? (
           <EmptyState icon={UserPlus} title="No players yet" text="Add at least two players so this team can take the field.">
@@ -167,10 +166,11 @@ export default function TeamDetail() {
             })}
           </View>
         )}
-      </View>
+        </View> : <HeadToHead key={`${team.id}-${page}`} team={team} section={page === 'meetings' ? 'meetings' : 'record'} />}
+      </SwipePages>
 
-      <View style={{ marginTop: 32, alignItems: 'center' }}>
-        <Button label="Delete team" variant="ghost" icon={Trash2} size="sm" full={false} onPress={() => setConfirmTeam(true)} />
+      <View style={{ marginTop: 32, alignItems: 'flex-end' }}>
+        <Button label="Delete team" variant="danger" icon={Trash2} size="sm" full={false} style={{ alignSelf: 'flex-end' }} onPress={() => setConfirmTeam(true)} />
       </View>
 
       <Sheet visible={captainOpen} onClose={() => setCaptainOpen(false)} title="Choose captain" subtitle="One captain leads each team.">
@@ -192,7 +192,7 @@ export default function TeamDetail() {
           <>
             <Button label={editingId ? 'Save changes' : 'Add player'} disabled={!pName.trim()} onPress={savePlayer} />
             {editingId ? (
-              <Button label="Remove player" variant="ghost" onPress={() => setConfirmPlayer(true)} />
+              <Button label="Remove player" variant="danger" onPress={() => setConfirmPlayer(true)} />
             ) : (
               <Button label="Done" variant="secondary" onPress={() => setPlayerOpen(false)} />
             )}

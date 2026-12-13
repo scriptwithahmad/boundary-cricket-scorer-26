@@ -47,7 +47,7 @@ export default function Tournaments() {
       return { teamId, ...record, points: record.wins * 2 + record.draws };
     }).sort((a, b) => b.points - a.points || b.wins - a.wins || teamName(a.teamId).localeCompare(teamName(b.teamId)));
     return <Screen edges={['top', 'bottom']}>
-      <ScreenHeader title={tournament.name} subtitle={`${tournament.overs} overs · ${completed}/${tournament.fixtures.length} matches completed`} back right={<IconButton icon={Trash2} label="Delete tournament" onPress={() => setPendingDelete(tournament)} />} />
+      <ScreenHeader title={tournament.name} subtitle={`${tournament.overs} overs · ${completed}/${tournament.fixtures.length} matches completed`} back right={<IconButton icon={Trash2} label="Delete tournament" tone="danger" onPress={() => setPendingDelete(tournament)} />} />
       <SectionHeader title="Points table" />
       <AppText variant="caption" color="textMuted">Win: 2 points · Tie: 1 point · Equal points share rank</AppText>
       <Card style={{ marginTop: 12, gap: 12 }}>
@@ -127,7 +127,7 @@ export default function Tournaments() {
             </View>
             <ChevronRight size={20} color={colors.textFaint} />
           </Tap>
-          <IconButton icon={Trash2} size={36} label={`Delete ${t.name}`} onPress={() => setPendingDelete(t)} />
+          <IconButton icon={Trash2} size={36} label={`Delete ${t.name}`} tone="danger" onPress={() => setPendingDelete(t)} />
         </View>
         <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12 }}>
           {[

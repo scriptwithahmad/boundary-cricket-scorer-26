@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { AppText, Card, Segmented, Chip } from '@/src/components/ui';
+import { AppText, Card, Chip } from '@/src/components/ui';
 import type { useSettingsController } from '../hooks/useSettingsController';
 import { IOSSwitch } from './IOSSwitch';
 import { styles } from '../styles';
@@ -35,12 +35,6 @@ export function ScoringPreferences({ controller }: { controller: Props }) {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {[0, 0.25, 0.5, 0.75, 1].map((volume) => <Chip key={volume} label={volume === 0 ? 'Mute' : `${volume * 100}%`} selected={store.soundVolume === volume} onPress={() => store.setMatchPreferences({ soundVolume: volume })} />)}
       </View>
-    </View>
-    <View style={[styles.preferenceDivider, { backgroundColor: colors.border }]} />
-    <View style={{ gap: 10 }}>
-      <AppText variant="bodyStrong">Scoring layout</AppText>
-      <AppText variant="caption" color="textMuted">Auto fits your screen. Choose Compact or Spacious to set your preferred spacing.</AppText>
-      <Segmented value={store.scoringLayout} onChange={(scoringLayout) => store.setMatchPreferences({ scoringLayout })} options={[{ label: 'Auto', value: 'auto' }, { label: 'Compact', value: 'compact' }, { label: 'Spacious', value: 'spacious' }]} />
     </View>
   </Card>);
 }
