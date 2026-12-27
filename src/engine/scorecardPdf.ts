@@ -1,10 +1,11 @@
 import { jsPDF } from 'jspdf';
 import { autoTable } from 'jspdf-autotable';
 import type { Match } from '../types';
-import { scorecardBlocks } from './scorecardExport';
+import { SCORECARD_REPORT_THEME, scorecardBlocks } from './scorecardExport';
 
 export function scorecardPdf(match: Match): ArrayBuffer {
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
+  const theme = SCORECARD_REPORT_THEME;
   const margin = 14;
   const width = doc.internal.pageSize.getWidth() - margin * 2;
   const bottom = doc.internal.pageSize.getHeight() - margin;
@@ -15,7 +16,11 @@ export function scorecardPdf(match: Match): ArrayBuffer {
         startY: y, margin: { left: margin, right: margin, top: margin, bottom: margin },
         head: [block.headers], body: block.rows, theme: 'striped',
         styles: { fontSize: 9, cellPadding: 2, overflow: 'linebreak' },
-        headStyles: { fillColor: [7, 94, 89] }, rowPageBreak: 'avoid',
+        headStyles: {
+          fillColor: [...theme.pdf.heading],
+          textColor: [...theme.pdf.tableHeaderText],
+        },
+        rowPageBreak: 'avoid',
       });
       y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6;
       continue;
@@ -25,8 +30,8 @@ export function scorecardPdf(match: Match): ArrayBuffer {
     const lineHeight = size * 0.45;
     doc.setFont('helvetica', heading ? 'bold' : 'normal');
     doc.setFontSize(size);
-    if (heading) doc.setTextColor(7, 94, 89);
-    else doc.setTextColor(23, 43, 48);
+    if (heading) doc.setTextColor(...theme.pdf.heading);
+    else doc.setTextColor(...theme.pdf.text);
     const lines: string[] = doc.splitTextToSize(block.text, width);
     // Keep headings with the start of the following content.
     if (y + lines.length * lineHeight + (heading ? 18 : 0) > bottom) {

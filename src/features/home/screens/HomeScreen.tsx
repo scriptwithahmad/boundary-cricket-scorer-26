@@ -237,7 +237,7 @@ export default function Home() {
               : 'Start your first match and the result will land here.'}
           </AppText>
           {store.teams.length < 2 ? (
-            <Button label="Load demo teams" variant="soft" icon={Swords} size="sm" full={false} onPress={() => store.seedDemo()} />
+            <Button label="Load demo teams" variant="soft" icon={Swords} size="sm" onPress={() => store.seedDemo()} />
           ) : null}
         </Card>
       )}

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
-import { Check, ChevronDown, ChevronUp, Flag, Swords, Trophy, Zap } from 'lucide-react-native';
+import { Check, ChevronDown, ChevronUp } from 'lucide-react-native';
 import { AppText, SectionHeader, Tap } from '@/src/components/ui';
 import { Avatar } from '@/src/components/cricket/Avatar';
 import { PlayerRow } from '@/src/features/players/components/PlayerRow';
@@ -11,6 +11,7 @@ import { useTheme } from '@/src/theme';
 import type { Format } from '@/src/types';
 import { MAX_SQUAD } from '../constants';
 import type { CoinSide } from '../constants';
+import { MATCH_FORMAT_OPTIONS } from '../components/FormatCards';
 
 export function useNewMatchController() {
   const { format: fmtParam, tournamentId, fixtureId } = useLocalSearchParams<{ format?: string; tournamentId?: string; fixtureId?: string }>();
@@ -24,6 +25,8 @@ export function useNewMatchController() {
   const [openTeams, setOpenTeams] = useState({ A: true, B: true });
   const [format, setFormat] = useState<Format>(tournament?.format ?? (fmtParam === 'Test' ? 'Test' : fmtParam === 'ODI' ? 'ODI' : fmtParam === 'Custom' ? 'Custom' : 'T20'));
   const [customOvers, setCustomOvers] = useState(tournament?.overs ?? 10);
+  const [testOversPerDay, setTestOversPerDay] = useState(90);
+  const [testDays, setTestDays] = useState(5);
   const [customBowlerLimit, setCustomBowlerLimit] = useState<number | null>(null);
   const [allowConsecutiveOvers, setAllowConsecutiveOvers] = useState(false);
   const [teamA, setTeamA] = useState<string | null>(null);
@@ -159,6 +162,8 @@ export function useNewMatchController() {
       fixtureId,
       format,
       overs,
+      testOversPerDay: format === 'Test' ? testOversPerDay : undefined,
+      testDays: format === 'Test' ? testDays : undefined,
       bowlerOversLimit: format === 'Test' ? undefined : bowlerLimit,
       allowConsecutiveOvers: format === 'Custom' && allowConsecutiveOvers,
       teamAId: teamA,
@@ -171,12 +176,7 @@ export function useNewMatchController() {
     router.replace(`/match/${id}/score` as any);
   };
 
-  const formats: { f: Format; title: string; sub: string; icon: any }[] = [
-    { f: 'Test', title: 'Test', sub: '4 innings · unlimited overs · 200-run follow-on', icon: Trophy },
-    { f: 'T20', title: 'T20', sub: '20 overs a side · fast and furious', icon: Zap },
-    { f: 'ODI', title: 'ODI', sub: '50 overs a side · the full story', icon: Flag },
-    { f: 'Custom', title: 'Custom', sub: 'Pick your own number of overs', icon: Swords },
-  ];
+  const formats = MATCH_FORMAT_OPTIONS;
 
   const squadSection = (side: 'A' | 'B', tid: string | null, squad: string[]) => {
     const team = store.teams.find((t) => t.id === tid);
@@ -331,6 +331,10 @@ export function useNewMatchController() {
     flipCoin,
     flipAgain,
     overs,
+    testOversPerDay,
+    setTestOversPerDay,
+    testDays,
+    setTestDays,
     bowlerLimit,
     teamName,
     teamsReady,

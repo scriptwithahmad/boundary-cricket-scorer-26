@@ -34,6 +34,8 @@ assert.ok(!html.includes('Delivery'));
 assert.ok(html.includes('&lt;script&gt;team&lt;/script&gt;'));
 assert.ok(!html.includes('<script>'));
 assert.ok(html.includes('Player of the Match: Yet to bat'));
+assert.ok(html.includes('background:#ffffff'));
+assert.ok(html.includes('th{background:#075e59;color:#ffffff}'));
 assert.ok(!/[\\/]/.test(scorecardFilename(match)));
 assert.equal(JSON.stringify(match), before);
 assert.ok(scorecardHtml({ ...match, status: 'live', result: undefined }).includes('Match in progress'));

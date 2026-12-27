@@ -32,10 +32,15 @@ export default function MatchDetail() {
   const live = match.status === 'live';
   const A = match.teams[match.teamAId];
   const B = match.teams[match.teamBId];
+  const formatLabel = match.format === 'Custom'
+    ? `${match.overs} overs`
+    : match.format === 'Test' && match.testDays && match.testOversPerDay
+      ? `Test · ${match.testDays} day${match.testDays === 1 ? '' : 's'} · ${match.testOversPerDay} overs/day`
+      : match.format;
 
   return (
     <Screen edges={['top', 'bottom']}>
-      <ScreenHeader title={`${A.short} v ${B.short}`} subtitle={`${match.format === 'Custom' ? `${match.overs} overs` : match.format} · ${fmtDate(match.createdAt)}`} back />
+      <ScreenHeader title={`${A.short} v ${B.short}`} subtitle={`${formatLabel} · ${fmtDate(match.createdAt)}`} back />
 
       <LinearGradient colors={[colors.heroA, colors.heroB]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, padding: 20, gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>

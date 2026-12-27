@@ -72,9 +72,9 @@ export default function RootLayout() {
           <StoreProvider>
             <Shell onReady={markReady} />
           </StoreProvider>
+          {showStartup ? <StartupScreen ready={appReady} onFinish={finishStartup} onLayout={hideNativeSplash} /> : null}
         </ThemeProvider>
       </SafeAreaProvider> : null}
-      {showStartup ? <StartupScreen ready={appReady} onFinish={finishStartup} onLayout={hideNativeSplash} /> : null}
     </GestureHandlerRootView>
   );
 }

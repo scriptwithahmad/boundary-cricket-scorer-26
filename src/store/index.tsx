@@ -222,7 +222,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       },
       createTournament: (name, teamIds, format, overs) => {
         const ids = [...new Set(teamIds)].filter(id => ref.current.teams.some(t => t.id === id));
-        if (!name.trim() || ids.length < 2 || !Number.isInteger(overs) || overs < 1 || overs > 50) throw new Error('Enter a name, at least two teams, and 1-50 overs.');
+        const validOvers = format === 'Test' ? overs === 0 : Number.isInteger(overs) && overs >= 1 && overs <= 50;
+        if (!name.trim() || ids.length < 2 || !validOvers) throw new Error('Enter a name, at least two teams, and valid match settings.');
         const id = uid();
         const fixtures = roundRobinFixtures(ids, uid);
         setData(d => ({ ...d, tournaments: [...(d.tournaments ?? []), { id, name: name.trim(), teamIds: ids, format, overs, createdAt: Date.now(), fixtures }] }));

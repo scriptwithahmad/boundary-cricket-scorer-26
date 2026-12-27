@@ -109,6 +109,8 @@ export interface Match {
   createdAt: number;
   format: Format;
   overs: number;
+  testOversPerDay?: number;
+  testDays?: number;
   bowlerOversLimit?: number;
   allowConsecutiveOvers?: boolean;
   teamAId: string;
@@ -135,6 +137,8 @@ export interface NewMatchConfig {
   fixtureId?: string;
   format: Format;
   overs: number;
+  testOversPerDay?: number;
+  testDays?: number;
   bowlerOversLimit?: number;
   allowConsecutiveOvers?: boolean;
   teamAId: string;

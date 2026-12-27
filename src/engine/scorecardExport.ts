@@ -8,6 +8,20 @@ export type ScorecardBlock =
   | { kind: 'paragraph'; text: string }
   | { kind: 'table'; headers: string[]; rows: (string | number)[][] };
 
+export const SCORECARD_REPORT_THEME = {
+  pageBackground: '#ffffff',
+  text: '#172b30',
+  heading: '#075e59',
+  tableHeader: '#075e59',
+  tableHeaderText: '#ffffff',
+  tableBorder: '#dce5e5',
+  pdf: {
+    heading: [7, 94, 89],
+    text: [23, 43, 48],
+    tableHeaderText: [255, 255, 255],
+  },
+} as const;
+
 export function scorecardFilename(match: Match, format: 'html' | 'pdf' = 'html') {
   const slug = (text: string) => text.replace(/[^a-z0-9_-]/gi, '-').slice(0, 45) || 'team';
   return `${slug(match.teams[match.teamAId].short)}-vs-${slug(match.teams[match.teamBId].short)}-${slug(match.id)}-scorecard.${format}`;
@@ -67,11 +81,12 @@ export function scorecardBlocks(match: Match): ScorecardBlock[] {
 
 export function scorecardHtml(match: Match) {
   const blocks = scorecardBlocks(match);
+  const theme = SCORECARD_REPORT_THEME;
   const content = blocks.map(block => {
     if (block.kind === 'heading') return `<h${block.level}>${escape(block.text)}</h${block.level}>`;
     if (block.kind === 'paragraph') return `<p>${escape(block.text)}</p>`;
     return `<table><thead><tr>${block.headers.map(h => `<th>${escape(h)}</th>`).join('')}</tr></thead><tbody>${block.rows.map(row => `<tr>${row.map(cell => `<td>${escape(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   }).join('\n');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(blocks[0].kind === 'heading' ? blocks[0].text : 'Match')} — Scorecard</title>
-    <style>body{font:14px Arial,sans-serif;color:#172b30;max-width:1100px;margin:32px auto;padding:0 20px}h1,h2,h3{color:#075e59}h2{border-bottom:2px solid #0d9488;padding-bottom:10px}table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:12px}th,td{padding:8px;text-align:left;border-bottom:1px solid #dce5e5;overflow-wrap:anywhere}th{background:#e9f5f3}tr{break-inside:avoid}p{line-height:1.6}@media print{body{margin:0;padding:0}thead{display:table-header-group}h2,h3{break-after:avoid}}</style></head><body>${content}</body></html>`;
+    <style>body{font:14px Arial,sans-serif;color:${theme.text};background:${theme.pageBackground};max-width:1100px;margin:32px auto;padding:0 20px}h1,h2,h3{color:${theme.heading}}h2{border-bottom:2px solid ${theme.heading};padding-bottom:10px}table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:12px}th,td{padding:8px;text-align:left;border-bottom:1px solid ${theme.tableBorder};overflow-wrap:anywhere}th{background:${theme.tableHeader};color:${theme.tableHeaderText}}tr{break-inside:avoid}p{line-height:1.6}@media print{body{margin:0;padding:0}thead{display:table-header-group}h2,h3{break-after:avoid}}</style></head><body>${content}</body></html>`;
 }

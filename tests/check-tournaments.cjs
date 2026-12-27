@@ -20,9 +20,11 @@ for (const count of [2, 3, 4, 7]) {
 assert.equal(roundRobinFixtures(['a', 'a', 'b'], () => 'id').length, 1);
 const { parseBackup } = load('src/features/settings/utils/backup.ts');
 const tournament = { id: 'cup', name: 'Cup', createdAt: 1, format: 'Custom', overs: 5, teamIds: ['a', 'b'], fixtures: [{ id: 'fixture', teamAId: 'a', teamBId: 'b' }] };
+const testTournament = { ...tournament, id: 'test-cup', format: 'Test', overs: 0 };
 const backup = data => JSON.stringify({ version: 1, data });
 assert.deepEqual(parseBackup(backup({ teams: [], players: [], matches: [] })).tournaments, []);
 assert.deepEqual(parseBackup(backup({ teams: [], players: [], matches: [], tournaments: [tournament] })).tournaments, [tournament]);
+assert.deepEqual(parseBackup(backup({ teams: [], players: [], matches: [], tournaments: [testTournament] })).tournaments, [testTournament]);
 for (const patch of [{ overs: 0 }, { teamIds: ['a', 'a'] }, { fixtures: [{ id: 'bad', teamAId: 'a', teamBId: 'x' }] }]) {
   assert.throws(() => parseBackup(backup({ teams: [], players: [], matches: [], tournaments: [{ ...tournament, ...patch }] })));
 }

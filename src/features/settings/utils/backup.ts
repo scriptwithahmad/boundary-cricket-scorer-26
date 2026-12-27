@@ -55,8 +55,9 @@ export function isMatch(value: unknown): value is Match {
 
 function isTournament(t: unknown): boolean {
   if (!isRecord(t) || typeof t.id !== 'string' || typeof t.name !== 'string' || typeof t.createdAt !== 'number' ||
-    !['T20', 'ODI', 'Custom'].includes(String(t.format)) || typeof t.overs !== 'number' ||
-    !Number.isInteger(t.overs) || t.overs < 1 || t.overs > 50 || !Array.isArray(t.teamIds) ||
+    !['Test', 'T20', 'ODI', 'Custom'].includes(String(t.format)) || typeof t.overs !== 'number' ||
+    !Number.isInteger(t.overs) ||
+    (t.format === 'Test' ? t.overs !== 0 : t.overs < 1 || t.overs > 50) || !Array.isArray(t.teamIds) ||
     t.teamIds.length < 2 || !t.teamIds.every(id => typeof id === 'string') ||
     new Set(t.teamIds).size !== t.teamIds.length || !Array.isArray(t.fixtures)) return false;
   const ids = t.teamIds;

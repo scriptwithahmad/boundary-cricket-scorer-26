@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { ChevronRight, Plus, Trash2, Trophy } from 'lucide-react-native';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { AppText, Button, Card, ConfirmSheet, Field, IconButton, Screen, ScreenHeader, SectionHeader, Sheet, Tap } from '@/src/components/ui';
+import { AppText, Button, Card, ConfirmSheet, EmptyState, IconButton, Screen, ScreenHeader, SectionHeader, Sheet, Tap } from '@/src/components/ui';
 import { useStore } from '@/src/store';
 import { useTheme } from '@/src/theme';
 import { teamRecord } from '@/src/engine/teamRecord';
-import type { Format, Tournament } from '@/src/types';
+import type { Tournament } from '@/src/types';
+import { TournamentSetup } from '@/src/features/tournaments/components/TournamentSetup';
 
 export default function Tournaments() {
   const store = useStore();
@@ -16,12 +17,8 @@ export default function Tournaments() {
   const [pendingDelete, setPendingDelete] = useState<Tournament | null>(null);
   const [addTeamOpen, setAddTeamOpen] = useState(false);
   const [teamToAdd, setTeamToAdd] = useState('');
-  const [name, setName] = useState('');
-  const [selected, setSelected] = useState<string[]>([]);
-  const [format, setFormat] = useState<Format>('T20');
-  const [overs, setOvers] = useState('10');
-  const [error, setError] = useState('');
   const tournament = store.tournaments?.find(t => t.id === id);
+  const formatSummary = (t: Tournament) => t.format === 'Test' ? 'Test · 4 innings' : `${t.format} · ${t.overs} overs`;
   const teamName = (teamId: string) => store.teams.find(t => t.id === teamId)?.name
     ?? store.matches.find(m => m.teams[teamId])?.teams[teamId].name ?? 'Deleted team';
   const deleteConfirmation = <ConfirmSheet
@@ -47,7 +44,7 @@ export default function Tournaments() {
       return { teamId, ...record, points: record.wins * 2 + record.draws };
     }).sort((a, b) => b.points - a.points || b.wins - a.wins || teamName(a.teamId).localeCompare(teamName(b.teamId)));
     return <Screen edges={['top', 'bottom']}>
-      <ScreenHeader title={tournament.name} subtitle={`${tournament.overs} overs · ${completed}/${tournament.fixtures.length} matches completed`} back right={<IconButton icon={Trash2} label="Delete tournament" tone="danger" onPress={() => setPendingDelete(tournament)} />} />
+      <ScreenHeader title={tournament.name} subtitle={`${formatSummary(tournament)} · ${completed}/${tournament.fixtures.length} matches completed`} back right={<IconButton icon={Trash2} label="Delete tournament" tone="danger" onPress={() => setPendingDelete(tournament)} />} />
       <SectionHeader title="Points table" />
       <AppText variant="caption" color="textMuted">Win: 2 points · Tie: 1 point · Equal points share rank</AppText>
       <Card style={{ marginTop: 12, gap: 12 }}>
@@ -106,11 +103,11 @@ export default function Tournaments() {
       back
       right={<IconButton icon={Plus} label="Create tournament" tone="primary" onPress={() => router.push({ pathname: '/tournaments', params: { mode: 'create' } } as any)} />}
     />
-    {(store.tournaments ?? []).length === 0 ? <Card style={{ gap: 12 }}>
-      <AppText variant="bodyStrong">No tournaments yet</AppText>
-      <AppText color="textMuted">Create a tournament, select your teams and start playing.</AppText>
-      <Button label="Create tournament" icon={Plus} onPress={() => router.push({ pathname: '/tournaments', params: { mode: 'create' } } as any)} />
-    </Card> : null}
+    {(store.tournaments ?? []).length === 0 ? (
+      <EmptyState icon={Trophy} title="No tournaments yet" text="Create a tournament, select your teams and start playing.">
+        <Button label="Create tournament" icon={Plus} onPress={() => router.push({ pathname: '/tournaments', params: { mode: 'create' } } as any)} />
+      </EmptyState>
+    ) : null}
     <View style={{ gap: 12 }}>{(store.tournaments ?? []).map((t, i) => {
       const matches = store.matches.filter(m => m.tournamentId === t.id);
       const completed = matches.filter(m => m.status === 'completed').length;
@@ -123,7 +120,7 @@ export default function Tournaments() {
             </View>
             <View style={{ flex: 1 }}>
               <AppText variant="heading" numberOfLines={1}>{t.name}</AppText>
-              <AppText variant="caption" color="textMuted">{t.format} / {t.overs} overs</AppText>
+              <AppText variant="caption" color="textMuted">{formatSummary(t)}</AppText>
             </View>
             <ChevronRight size={20} color={colors.textFaint} />
           </Tap>
@@ -145,26 +142,5 @@ export default function Tournaments() {
     })}</View>
     {deleteConfirmation}
   </Screen>;
-  return <Screen edges={['top', 'bottom']}>
-    <ScreenHeader title="Create tournament" subtitle="Bring your teams together" back />
-    <View style={{ gap: 16 }}>
-      <Field label="Tournament name" placeholder="Weekend Cricket Cup" value={name} onChangeText={setName} maxLength={80} />
-      <AppText color="textMuted">Each team plays every other team once.</AppText>
-      <View style={{ flexDirection: 'row', gap: 8 }}>{(['T20', 'ODI', 'Custom'] as Format[]).map(f => <Button key={f} label={f} full={false} variant={format === f ? 'primary' : 'secondary'} onPress={() => setFormat(f)} />)}</View>
-      {format === 'Custom' ? <Field label="Overs (1-50)" keyboardType="number-pad" value={overs} onChangeText={setOvers} /> : null}
-      <AppText variant="bodyStrong">Select teams · {selected.length} selected</AppText>
-      {store.teams.length < 2 ? <Button label="Add teams" variant="secondary" onPress={() => router.push('/teams' as any)} /> : null}
-      {store.teams.map(t => <Tap key={t.id} accessibilityRole="checkbox" accessibilityState={{ checked: selected.includes(t.id) }} onPress={() => setSelected(ids => ids.includes(t.id) ? ids.filter(x => x !== t.id) : [...ids, t.id])} style={{ padding: 16, borderRadius: 14, borderWidth: 1, borderColor: selected.includes(t.id) ? colors.primary : colors.border, backgroundColor: selected.includes(t.id) ? colors.primarySoft : colors.surface }}>
-        <AppText variant="bodyStrong">{selected.includes(t.id) ? '\u2713 ' : ''}{t.name}</AppText>
-      </Tap>)}
-      {error ? <AppText color="danger">{error}</AppText> : null}
-      <Button label="Create tournament" disabled={!name.trim() || selected.length < 2} onPress={() => {
-        try {
-          const tournamentId = store.createTournament(name, selected, format, format === 'T20' ? 20 : format === 'ODI' ? 50 : Number(overs));
-          setName(''); setSelected([]); setError('');
-          router.replace({ pathname: '/tournaments', params: { id: tournamentId } } as any);
-        } catch (e) { setError(e instanceof Error ? e.message : 'Could not create tournament.'); }
-      }} />
-    </View>
-  </Screen>;
+  return <TournamentSetup />;
 }

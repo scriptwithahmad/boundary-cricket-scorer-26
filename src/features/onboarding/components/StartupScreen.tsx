@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { AnimatedLogo } from '@/src/features/onboarding/components/AnimatedLogo';
+import { useTheme } from '@/src/theme';
 
 export function StartupScreen({ ready, onFinish, onLayout }: { ready: boolean; onFinish: () => void; onLayout: () => Promise<void> }) {
+  const { colors, isDark } = useTheme();
   const reduced = useReducedMotion();
   const [loadedImages, setLoadedImages] = useState(0);
   const [imageWaitExpired, setImageWaitExpired] = useState(false);
@@ -53,19 +55,19 @@ export function StartupScreen({ ready, onFinish, onLayout }: { ready: boolean; o
   const logoStyle = useAnimatedStyle(() => ({ opacity: reveal.value }));
   const taglineStyle = useAnimatedStyle(() => ({ opacity: reveal.value }));
   return (
-    <Animated.View onLayout={() => setLaidOut(true)} style={[styles.screen, screenStyle]} accessibilityLabel="Boundary is loading" accessibilityViewIsModal>
+    <Animated.View onLayout={() => setLaidOut(true)} style={[styles.screen, { backgroundColor: isDark ? '#020907' : colors.bg }, screenStyle]} accessibilityLabel="Boundary is loading" accessibilityViewIsModal>
       <View style={styles.content}>
         <Animated.View style={logoStyle}>
           <AnimatedLogo ready={started} onLoad={imageLoaded} />
         </Animated.View>
-        <Animated.Text style={[styles.tagline, taglineStyle]}>YOUR GAME. YOUR STORY.</Animated.Text>
+        <Animated.Text style={[styles.tagline, { color: isDark ? '#D4E4D9' : colors.textMuted }, taglineStyle]}>YOUR GAME. YOUR STORY.</Animated.Text>
       </View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, zIndex: 100, backgroundColor: '#020907', alignItems: 'center', justifyContent: 'center' },
+  screen: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, zIndex: 100, alignItems: 'center', justifyContent: 'center' },
   content: { alignItems: 'center', width: '100%' },
-  tagline: { marginTop: 30, color: '#D4E4D9', fontSize: 11, letterSpacing: 3 },
+  tagline: { marginTop: 30, fontSize: 11, letterSpacing: 3 },
 });

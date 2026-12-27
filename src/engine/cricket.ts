@@ -486,6 +486,8 @@ export function createMatch(cfg: NewMatchConfig, teams: Team[], players: Player[
     fixtureId: cfg.fixtureId,
     format: cfg.format,
     overs: cfg.overs,
+    testOversPerDay: cfg.testOversPerDay,
+    testDays: cfg.testDays,
     bowlerOversLimit: cfg.bowlerOversLimit,
     allowConsecutiveOvers: cfg.allowConsecutiveOvers,
     teamAId: tA.id,

@@ -16,6 +16,8 @@ export function Tap({
   hapticEnabled = true,
   scaleTo = 0.96,
   gradientColors,
+  onPressIn,
+  onPressOut,
   ...rest
 }: Omit<PressableProps, 'style' | 'children'> & {
   children?: ReactNode;
@@ -43,11 +45,13 @@ export function Tap({
     <APressable
       accessibilityRole="button"
       disabled={disabled}
-      onPressIn={() => {
+      onPressIn={(e) => {
         s.value = withTiming(scaleTo, { duration: 90 });
+        onPressIn?.(e);
       }}
-      onPressOut={() => {
+      onPressOut={(e) => {
         s.value = withSpring(1, { damping: 14, stiffness: 260 });
+        onPressOut?.(e);
       }}
       onPress={(e) => {
         if (!quiet && hapticEnabled) haptic.tap();
