@@ -64,7 +64,7 @@ export default function Tournaments() {
       {completed === tournament.fixtures.length ? <AppText color="primary" style={{ marginTop: 16 }}>Tournament complete · {standings.filter(r => r.points === standings[0]?.points).map(r => teamName(r.teamId)).join(' & ')} finished top.</AppText> : null}
       <SectionHeader title="Participants" action={<IconButton icon={Plus} label="Add team to tournament" tone="primary" onPress={() => { setTeamToAdd(''); setAddTeamOpen(true); }} />} />
       <SectionHeader title="Matches" />
-      <Button label="Create match" icon={Plus} onPress={() => router.push({ pathname: '/match/new', params: { tournamentId: tournament.id } } as any)} />
+      <Button label="Create match" icon={Plus} style={{ marginBottom: 12 }} onPress={() => router.push({ pathname: '/match/new', params: { tournamentId: tournament.id } } as any)} />
       {matches.length ? <View style={{ gap: 12 }}>{matches.map(match => <Card key={match.id} style={{ gap: 10 }}>
         <AppText variant="caption" color="textMuted">{match.status === 'live' ? 'Live match' : 'Completed match'} · {match.format} · {match.overs} overs</AppText>
         <AppText variant="bodyStrong">{teamName(match.teamAId)} vs {teamName(match.teamBId)}</AppText>

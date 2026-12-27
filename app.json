@@ -14,6 +14,7 @@
     "android": {
       "package": "app.boundary.cricket",
       "versionCode": 2,
+      "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#020907"
