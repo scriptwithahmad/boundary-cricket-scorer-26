@@ -23,6 +23,15 @@ export const MASCOT_BADGES = [
   { id: 'elephant-cyan', label: 'Cyan Elephant' },
   { id: 'tiger-red', label: 'Red Tiger' },
   { id: 'tiger-strike', label: 'Strike Tiger' },
+  { id: 'dragon-green', label: 'Green Dragon' },
+  { id: 'panther-shadow', label: 'Shadow Panther' },
+  { id: 'bull-crimson', label: 'Crimson Bull' },
+  { id: 'bear-ice', label: 'Ice Bear' },
+  { id: 'griffin-golden', label: 'Golden Griffin' },
+  { id: 'shark-navy', label: 'Navy Shark' },
+  { id: 'badger-fire', label: 'Fire Badger' },
+  { id: 'viper-purple', label: 'Purple Viper' },
+  { id: 'falcon-teal', label: 'Teal Falcon' },
 ] as const;
 
 export type MascotBadge = typeof MASCOT_BADGES[number]['id'];

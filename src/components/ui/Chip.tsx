@@ -11,6 +11,7 @@ export function Chip({
   disabled,
   selectedBackgroundColor,
   selectedTextColor,
+  compact,
 }: {
   label: string;
   selected?: boolean;
@@ -19,6 +20,7 @@ export function Chip({
   disabled?: boolean;
   selectedBackgroundColor?: string;
   selectedTextColor?: string;
+  compact?: boolean;
 }) {
   const { colors } = useTheme();
   const bg = selected ? selectedBackgroundColor ?? colors.primarySoft : colors.surfaceAlt;
@@ -30,17 +32,18 @@ export function Chip({
       accessibilityState={{ selected: !!selected }}
       style={{
         height: 40,
-        paddingHorizontal: 16,
+        paddingHorizontal: compact ? 12 : 16,
         borderRadius: radius.pill,
         backgroundColor: bg,
         flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'center',
         gap: 6,
         opacity: disabled ? 0.35 : 1,
       }}
     >
       {Icon ? <Icon size={16} color={fg} strokeWidth={2.4} /> : null}
-      <Text style={{ fontFamily: fonts.semibold, fontSize: 14, color: fg }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.semibold, fontSize: compact ? 13 : 14, color: fg, textAlign: 'center' }}>{label}</Text>
     </Tap>
   );
 }

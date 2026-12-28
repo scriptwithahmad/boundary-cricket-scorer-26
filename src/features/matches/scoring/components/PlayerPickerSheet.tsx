@@ -13,15 +13,21 @@ export function PlayerPickerSheet({ controller }: { controller: Props }) {
   const { store, inn, pickerOpen, pickerTarget, m, batTeam, bowlTeam, name, limit, bowlerOvers, pickerBatters, pickerBowlers, openRare, closePlayerPicker, selectPlayer } = controller;
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState('');
+  const [error, setError] = useState('');
   const [role, setRole] = useState<Role>(pickerTarget === 'bowler' ? 'Bowler' : 'Batter');
   const team = pickerTarget === 'bowler' ? bowlTeam : batTeam;
   const addPlayer = () => {
     if (!newName.trim() || !pickerTarget) return;
     const teamId = pickerTarget === 'bowler' ? inn.bowlingTeamId : inn.battingTeamId;
-    const id = store.addPlayerToMatch(m.id, teamId, newName, role);
-    setNewName('');
-    setAdding(false);
-    selectPlayer(id);
+    try {
+      const id = store.addPlayerToMatch(m.id, teamId, newName, role);
+      setNewName('');
+      setError('');
+      setAdding(false);
+      selectPlayer(id);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not add this player.');
+    }
   };
   return (<Sheet
     visible={pickerOpen && pickerTarget !== null}
@@ -37,14 +43,15 @@ export function PlayerPickerSheet({ controller }: { controller: Props }) {
     <View style={{ gap: 8 }}>
       {adding ? (
         <View style={{ gap: 12, paddingBottom: 8 }}>
-          <Field label={`New player for ${team.name}`} value={newName} onChangeText={setNewName} placeholder="Player name" autoFocus returnKeyType="done" onSubmitEditing={addPlayer} />
+          <Field label={`New player for ${team.name}`} value={newName} onChangeText={(value) => { setNewName(value); setError(''); }} placeholder="Player name" autoFocus returnKeyType="done" onSubmitEditing={addPlayer} />
+          {error ? <View accessibilityRole="alert"><AppText variant="caption" color="danger">{error}</AppText></View> : null}
           <Segmented options={ROLES.map((item) => ({ label: item, value: item }))} value={role} onChange={setRole} fontSize={11} />
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Button label="Cancel" variant="secondary" onPress={() => setAdding(false)} />
             <Button label="Add and select" icon={Plus} disabled={!newName.trim()} onPress={addPlayer} />
           </View>
         </View>
-      ) : <Button label={`Add player to ${team.name}`} icon={Plus} variant="secondary" size="sm" onPress={() => { setRole(pickerTarget === 'bowler' ? 'Bowler' : 'Batter'); setAdding(true); }} />}
+      ) : <Button label={`Add player to ${team.name}`} icon={Plus} variant="secondary" size="sm" onPress={() => { setRole(pickerTarget === 'bowler' ? 'Bowler' : 'Batter'); setError(''); setAdding(true); }} />}
       {pickerTarget === 'bowler' ? (
         pickerBowlers.length ? pickerBowlers.map((pid) => {
           const s = bowlerOvers(pid);

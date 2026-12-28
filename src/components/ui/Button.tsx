@@ -68,7 +68,20 @@ export function Button({
       ]}
     >
       {Icon ? <Icon size={size === 'sm' ? 16 : 20} color={v.fg} strokeWidth={2.4} /> : null}
-      <Text style={[{ fontFamily: fonts.bold, fontSize: size === 'sm' ? 14 : 16, color: v.fg }, labelStyle]}>{label}</Text>
+      <Text
+        style={[
+          {
+            fontFamily: fonts.bold,
+            fontSize: size === 'sm' ? 14 : 16,
+            color: v.fg,
+            textAlign: 'center',
+            textAlignVertical: 'center',
+          },
+          labelStyle,
+        ]}
+      >
+        {label}
+      </Text>
     </Tap>
   );
 }

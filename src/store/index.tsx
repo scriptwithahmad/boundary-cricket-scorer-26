@@ -13,6 +13,15 @@ import { darkColors } from '../theme';
 const KEY = 'boundary:data:v1';
 const PREFERENCES_KEY = 'boundary:preferences:v1';
 
+const normalizedPlayerName = (name: string) => name.trim().toLocaleLowerCase();
+
+const hasPlayerName = (players: Player[], name: string, excludedId?: string) => {
+  const normalized = normalizedPlayerName(name);
+  return players.some((player) =>
+    player.id !== excludedId && normalizedPlayerName(player.name) === normalized,
+  );
+};
+
 interface StoreApi extends AppData, AppPreferences {
   reviseMatch: (matchId: string, input: MatchRevisionInput) => void;
   deleteTournament: (id: string) => void;
@@ -262,18 +271,27 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           teams: d.teams.filter((t) => t.id !== id),
           players: d.players.filter((p) => p.teamId !== id),
         })),
-      addPlayer: (teamId, name, role, photoUri) =>
+      addPlayer: (teamId, name, role, photoUri) => {
+        const playerName = name.trim();
+        if (!playerName) throw new Error('Enter a player name.');
+        if (hasPlayerName(ref.current.players, playerName)) {
+          throw new Error('A player with this name already exists.');
+        }
         setData((d) => ({
           ...d,
           players: [
             ...d.players,
-            { id: uid(), teamId, name: name.trim(), role, photoUri },
+            { id: uid(), teamId, name: playerName, role, photoUri },
           ],
-        })),
+        }));
+      },
       addPlayerToMatch: (matchId, teamId, name, role) => {
         const playerName = name.trim();
         const match = ref.current.matches.find((item) => item.id === matchId);
         if (!match || !playerName || !match.teams[teamId]) throw new Error('Enter a player name for one of the teams in this match.');
+        if (hasPlayerName(ref.current.players, playerName)) {
+          throw new Error('A player with this name already exists.');
+        }
         const id = uid();
         const player: Player = { id, teamId, name: playerName, role };
         setData((d) => ({
@@ -287,11 +305,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         }));
         return id;
       },
-      updatePlayer: (id, patch) =>
+      updatePlayer: (id, patch) => {
+        const nextPatch = patch.name !== undefined
+          ? { ...patch, name: patch.name.trim() }
+          : patch;
+        if (nextPatch.name !== undefined && !nextPatch.name) {
+          throw new Error('Enter a player name.');
+        }
+        if (nextPatch.name !== undefined && hasPlayerName(ref.current.players, nextPatch.name, id)) {
+          throw new Error('A player with this name already exists.');
+        }
         setData((d) => ({
           ...d,
-          players: d.players.map((p) => (p.id === id ? { ...p, ...patch } : p)),
-        })),
+          players: d.players.map((p) => (p.id === id ? { ...p, ...nextPatch } : p)),
+        }));
+      },
       deletePlayer: (id) =>
         setData((d) => ({
           ...d,

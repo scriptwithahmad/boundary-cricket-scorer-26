@@ -31,6 +31,7 @@ export default function TeamDetail() {
   const [pRole, setPRole] = useState<Role>('Batter');
   const [pPhoto, setPPhoto] = useState<string | undefined>();
   const [added, setAdded] = useState(0);
+  const [pError, setPError] = useState('');
 
   const [teamOpen, setTeamOpen] = useState(false);
   const [tName, setTName] = useState('');
@@ -56,6 +57,7 @@ export default function TeamDetail() {
     setPRole('Batter');
     setPPhoto(undefined);
     setAdded(0);
+    setPError('');
     setPlayerOpen(true);
   };
   const openEdit = (pid: string) => {
@@ -64,18 +66,24 @@ export default function TeamDetail() {
     setPName(p.name);
     setPRole(p.role);
     setPPhoto(p.photoUri);
+    setPError('');
     setPlayerOpen(true);
   };
   const savePlayer = () => {
     if (!pName.trim()) return;
-    if (editingId) {
-      store.updatePlayer(editingId, { name: pName.trim(), role: pRole, photoUri: pPhoto });
-      setPlayerOpen(false);
-    } else {
-      store.addPlayer(team.id, pName, pRole, pPhoto);
-      setAdded((n) => n + 1);
-      setPName('');
-      setPPhoto(undefined);
+    try {
+      if (editingId) {
+        store.updatePlayer(editingId, { name: pName.trim(), role: pRole, photoUri: pPhoto });
+        setPlayerOpen(false);
+      } else {
+        store.addPlayer(team.id, pName, pRole, pPhoto);
+        setAdded((n) => n + 1);
+        setPName('');
+        setPPhoto(undefined);
+      }
+      setPError('');
+    } catch (error) {
+      setPError(error instanceof Error ? error.message : 'Could not save this player.');
     }
   };
   const openTeamEdit = () => {
@@ -169,7 +177,7 @@ export default function TeamDetail() {
         </View> : <HeadToHead key={`${team.id}-${page}`} team={team} section={page === 'meetings' ? 'meetings' : 'record'} />}
       </SwipePages>
 
-      <View style={{ marginTop: 32, alignItems: 'flex-end' }}>
+      <View style={{ marginTop: 32, width: '100%', alignItems: 'flex-end' }}>
         <Button label="Delete team" variant="danger" icon={Trash2} size="sm" full={false} style={{ alignSelf: 'flex-end' }} onPress={() => setConfirmTeam(true)} />
       </View>
 
@@ -189,25 +197,31 @@ export default function TeamDetail() {
         title={editingId ? 'Edit player' : 'Add player'}
         subtitle={!editingId && added ? `${added} added — keep going or tap Done` : undefined}
         footer={
-          <>
-            <Button label={editingId ? 'Save changes' : 'Add player'} disabled={!pName.trim()} onPress={savePlayer} />
+          <View style={{ flexDirection: 'row', gap: 8 }}>
             {editingId ? (
-              <Button label="Remove player" variant="danger" onPress={() => setConfirmPlayer(true)} />
+              <>
+                <Button label="Remove player" variant="danger" onPress={() => setConfirmPlayer(true)} full={false} style={{ flex: 1 }} />
+                <Button label="Save changes" disabled={!pName.trim()} onPress={savePlayer} full={false} style={{ flex: 1 }} />
+              </>
             ) : (
-              <Button label="Done" variant="secondary" onPress={() => setPlayerOpen(false)} />
+              <>
+                <Button label="Done" variant="secondary" onPress={() => setPlayerOpen(false)} full={false} style={{ flex: 1 }} />
+                <Button label="Add player" disabled={!pName.trim()} onPress={savePlayer} full={false} style={{ flex: 1 }} />
+              </>
             )}
-          </>
+          </View>
         }
       >
         <PlayerPhotoEditor key={editingId ?? `new-${added}`} name={pName} color={team.color} photoUri={pPhoto} onChange={setPPhoto} />
-        <Field label="Player name" value={pName} onChangeText={setPName} placeholder="e.g. Muhammad Ahmad" autoFocus returnKeyType="done" onSubmitEditing={savePlayer} />
+        <Field label="Player name" value={pName} onChangeText={(value) => { setPName(value); setPError(''); }} placeholder="e.g. Muhammad Ahmad" autoFocus returnKeyType="done" onSubmitEditing={savePlayer} />
+        {pError ? <View accessibilityRole="alert"><AppText variant="caption" color="danger">{pError}</AppText></View> : null}
         <View style={{ gap: 8 }}>
           <AppText variant="label" color="textMuted">
             Role
           </AppText>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {ROLES.map((r) => (
-              <Chip key={r} label={r} selected={pRole === r} onPress={() => setPRole(r)} />
+              <Chip key={r} label={r} selected={pRole === r} onPress={() => setPRole(r)} compact />
             ))}
           </View>
         </View>
