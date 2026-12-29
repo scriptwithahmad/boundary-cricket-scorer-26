@@ -26,26 +26,14 @@ export function CoinTossSheet({ controller }: { controller: Props }) {
             alignItems: 'center',
             justifyContent: 'center',
             shadowColor: '#000000',
-            shadowOpacity: 0.3,
-            shadowRadius: 12,
-            shadowOffset: { width: 0, height: 8 },
-            elevation: 8,
+            shadowOpacity: 0.45,
+            shadowRadius: 16,
+            shadowOffset: { width: 8, height: 12 },
+            elevation: 14,
           },
           coinStyle,
         ]}
       >
-        <View
-          style={{
-            position: 'absolute',
-            width: 140,
-            height: 140,
-            borderRadius: 70,
-            borderWidth: 3,
-            borderColor: '#FFE58A',
-            backgroundColor: '#A96E17',
-            transform: [{ translateX: 3 }],
-          }}
-        />
         {coinSide ? <CoinFace side={coinSide} /> : (
           <View
             style={{
@@ -55,12 +43,16 @@ export function CoinTossSheet({ controller }: { controller: Props }) {
               right: 5,
               bottom: 5,
               borderRadius: 67,
-              borderWidth: 2,
-              borderColor: '#FFF0A3',
-              backgroundColor: '#E8B747',
+              borderWidth: 3,
+              borderColor: '#FFF3B0',
+              backgroundColor: '#D69A2E',
               alignItems: 'center',
               justifyContent: 'center',
               backfaceVisibility: 'hidden',
+              shadowColor: '#FFF2A5',
+              shadowOpacity: 0.55,
+              shadowRadius: 8,
+              shadowOffset: { width: -3, height: -3 },
             }}
           >
             <AppText variant="title" style={{ color: '#50330B' }}>{coinFlipping ? '•' : '?'}</AppText>
@@ -118,16 +110,25 @@ export function CoinTossSheet({ controller }: { controller: Props }) {
         <Button
           label="Flip coin"
           icon={RotateCw}
-          variant="soft"
+          variant="primary"
           disabled={!coinCallerTeamId || !coinCall}
           onPress={flipCoin}
         />
       </View>
     ) : (
       <View style={{ gap: 12 }}>
-        <Card style={{ alignItems: 'center', gap: 6 }}>
-          <AppText variant="label" color="textMuted">Toss winner</AppText>
-          <AppText variant="title" color="primary">
+        <Card
+          style={{
+            alignItems: 'center',
+            gap: 8,
+            paddingVertical: 20,
+            backgroundColor: colors.primarySoft,
+            borderWidth: 1,
+            borderColor: colors.primary,
+          }}
+        >
+          <AppText variant="label" color="primary">Toss winner</AppText>
+          <AppText variant="title" color="primary" style={{ textAlign: 'center' }}>
             {teamName(tossWinner)}
           </AppText>
           <AppText variant="caption" color="textMuted" style={{ textAlign: 'center' }}>

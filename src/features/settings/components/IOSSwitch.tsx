@@ -18,7 +18,7 @@ export function IOSSwitch({
   const progress = useSharedValue(value ? 1 : 0);
   const reduceMotion = useReducedMotion();
   const thumbStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: progress.value * 16 }],
+    transform: [{ translateX: progress.value * 20 }],
   }));
 
   useEffect(() => {

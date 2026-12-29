@@ -76,6 +76,7 @@ export function Button({
             color: v.fg,
             textAlign: 'center',
             textAlignVertical: 'center',
+            includeFontPadding: false,
           },
           labelStyle,
         ]}

@@ -43,7 +43,7 @@ export function Chip({
       }}
     >
       {Icon ? <Icon size={16} color={fg} strokeWidth={2.4} /> : null}
-      <Text style={{ fontFamily: fonts.semibold, fontSize: compact ? 13 : 14, color: fg, textAlign: 'center' }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.semibold, fontSize: compact ? 13 : 14, color: fg, textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false }}>{label}</Text>
     </Tap>
   );
 }

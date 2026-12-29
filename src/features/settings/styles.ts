@@ -11,7 +11,7 @@ export const styles = StyleSheet.create({
   preferenceCopy: { flex: 1, gap: 2 },
   preferenceDivider: { height: StyleSheet.hairlineWidth },
   iosSwitch: {
-    width: 44,
+    width: 48,
     height: 26,
     padding: 2,
     borderRadius: 13,
@@ -19,9 +19,9 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   iosSwitchThumb: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.18,

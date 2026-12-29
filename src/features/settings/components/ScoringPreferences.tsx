@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { AppText, Card, Chip } from '@/src/components/ui';
+import { AppText, Card } from '@/src/components/ui';
 import type { useSettingsController } from '../hooks/useSettingsController';
 import { IOSSwitch } from './IOSSwitch';
 import { styles } from '../styles';
@@ -28,13 +28,5 @@ export function ScoringPreferences({ controller }: { controller: Props }) {
         </View>
       </React.Fragment>
     ))}
-    <View style={[styles.preferenceDivider, { backgroundColor: colors.border }]} />
-    <View style={{ gap: 10 }}>
-      <AppText variant="bodyStrong">Sound volume · {Math.round(store.soundVolume * 100)}%</AppText>
-      <AppText variant="caption" color="textMuted">Volume for spoken score updates when Play Sound is enabled.</AppText>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {[0, 0.25, 0.5, 0.75, 1].map((volume) => <Chip key={volume} label={volume === 0 ? 'Mute' : `${volume * 100}%`} selected={store.soundVolume === volume} onPress={() => store.setMatchPreferences({ soundVolume: volume })} />)}
-      </View>
-    </View>
   </Card>);
 }

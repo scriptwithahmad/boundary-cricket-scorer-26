@@ -83,7 +83,15 @@ function SegmentedOption({ label, active, fontSize, activeColor, inactiveColor, 
         numberOfLines={1}
         adjustsFontSizeToFit
         minimumFontScale={0.8}
-        style={{ fontFamily: fonts.semibold, fontSize, color: active ? activeColor : inactiveColor }}
+        style={{
+          fontFamily: fonts.semibold,
+          fontSize,
+          lineHeight: fontSize + 6,
+          includeFontPadding: false,
+          textAlign: 'center',
+          textAlignVertical: 'center',
+          color: active ? activeColor : inactiveColor,
+        }}
       >
         {label}
       </Text>
