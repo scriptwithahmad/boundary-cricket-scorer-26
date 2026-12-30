@@ -54,7 +54,7 @@ export function useScoringController() {
   const [shotAngle, setShotAngle] = useState<number | undefined>();
   const [shotDistance, setShotDistance] = useState<number | undefined>();
   const [dismissalConfirmation, setDismissalConfirmation] = useState<'regular' | 'rare' | null>(null);
-  const [celebration, setCelebration] = useState<{ id: string; runs: number } | null>(null);
+  const [celebration, setCelebration] = useState<{ id: string; runs: number; wicket: boolean } | null>(null);
   const lastDelivery = useRef<{ matchId?: string; count: number }>({ matchId: match?.id, count: match?.innings.reduce((sum, innings) => sum + innings.balls.length, 0) ?? 0 });
 
   useEffect(() => {
@@ -65,7 +65,8 @@ export function useScoringController() {
     if (match && previous.matchId === match.id && count > previous.count) {
       const latestInnings = match.innings[match.innings.length - 1];
       const ball = latestInnings?.balls[latestInnings.balls.length - 1];
-      if (ball && !ball.wicket && (ball.runs === 4 || ball.runs === 6)) setCelebration({ id: ball.id, runs: ball.runs });
+      if (ball && ball.wicket) setCelebration({ id: ball.id, runs: 0, wicket: true });
+      else if (ball && (ball.runs === 4 || ball.runs === 6)) setCelebration({ id: ball.id, runs: ball.runs, wicket: false });
     } else if (count < previous.count) setCelebration(null);
   }, [match, store.boundaryCelebrations, isFocused, appActive]);
   useEffect(() => {

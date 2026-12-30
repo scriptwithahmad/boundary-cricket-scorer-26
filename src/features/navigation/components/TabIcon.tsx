@@ -1,4 +1,6 @@
 import type { ColorValue } from 'react-native';
+import { useEffect } from 'react';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { useTheme } from '@/src/theme';
 
@@ -6,9 +8,20 @@ type TabName = 'home' | 'teams' | 'matches' | 'stats' | 'settings';
 
 export function TabIcon({ name, focused, color }: { name: TabName; focused: boolean; color: ColorValue }) {
   const { colors } = useTheme();
+  const reduceMotion = useReducedMotion();
+  const scale = useSharedValue(focused ? 1.08 : 1);
+  const iconStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   const ink = focused ? colors.primary : color;
+
+  useEffect(() => {
+    scale.value = reduceMotion
+      ? (focused ? 1.08 : 1)
+      : withSpring(focused ? 1.08 : 1, { damping: 16, stiffness: 260 });
+  }, [focused, reduceMotion, scale]);
+
   return (
-    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <Animated.View style={iconStyle}>
+      <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round">
       {name === 'home' ? (
         <>
           <Path
@@ -72,6 +85,7 @@ export function TabIcon({ name, focused, color }: { name: TabName; focused: bool
           <Path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" fill="none" stroke={ink} strokeWidth={1.5} />
         ) : null}
       </> : null}
-    </Svg>
+      </Svg>
+    </Animated.View>
   );
 }

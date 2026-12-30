@@ -1,9 +1,52 @@
 import type { CoinSide } from '../constants';
 
-import { View } from 'react-native';
+import { Text as NativeText, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Crown, Hand } from 'lucide-react-native';
-import Svg, { Defs, Path, Text, TextPath } from 'react-native-svg';
+
+function RimText({ text, bottom = false }: { text: string; bottom?: boolean }) {
+  const radius = 57;
+  const center = 77;
+  const letters = [...text];
+  const spread = bottom ? 44 : 52;
+  const start = -spread / 2;
+  const step = letters.length === 1 ? 0 : spread / (letters.length - 1);
+
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', width: 154, height: 154 }}>
+      {letters.map((letter, index) => {
+        const angle = start + step * index;
+        const radians = angle * (Math.PI / 180);
+        const x = center + radius * Math.sin(radians);
+        const y = bottom
+          ? center + radius * Math.cos(radians)
+          : center - radius * Math.cos(radians);
+        const rotation = bottom ? -angle : angle;
+
+        return (
+          <NativeText
+            key={`${letter}-${index}`}
+            style={{
+              position: 'absolute',
+              left: x - 7,
+              top: y - 7,
+              width: 14,
+              height: 14,
+              color: '#68430D',
+              fontSize: bottom ? 9 : 8,
+              fontWeight: '700',
+              textAlign: 'center',
+              includeFontPadding: false,
+              transform: [{ rotate: `${rotation}deg` }],
+            }}
+          >
+            {letter}
+          </NativeText>
+        );
+      })}
+    </View>
+  );
+}
 
 export function CoinFace({ side }: { side: CoinSide }) {
   const Emblem = side === 'Heads' ? Crown : Hand;
@@ -13,9 +56,10 @@ export function CoinFace({ side }: { side: CoinSide }) {
         position: 'absolute',
         left: 5,
         top: 5,
-        right: 5,
-        bottom: 5,
-        borderRadius: 67,
+        width: 154,
+        height: 154,
+        aspectRatio: 1,
+        borderRadius: 77,
         borderWidth: 2,
         borderColor: '#FFF7C6',
         overflow: 'hidden',
@@ -28,39 +72,17 @@ export function CoinFace({ side }: { side: CoinSide }) {
         end={{ x: 0.9, y: 1 }}
         style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
       >
-        <Svg pointerEvents="none" style={{ position: 'absolute', width: 134, height: 134 }}>
-          <Defs>
-            <Path id="boundary-rim" d="M 18,67 A 49,49 0 1,1 116,67" />
-          </Defs>
-          <Text
-            fill="#68430D"
-            fontSize={9}
-            fontWeight="700"
-            letterSpacing={2.2}
-          >
-            <TextPath href="#boundary-rim" startOffset="50%" textAnchor="middle">
-              BOUNDARY
-            </TextPath>
-          </Text>
-        </Svg>
-        <Svg pointerEvents="none" style={{ position: 'absolute', width: 134, height: 134 }}>
-          <Defs>
-            <Path id="side-rim" d="M 18,67 A 49,49 0 0,0 116,67" />
-          </Defs>
-          <Text fill="#68430D" fontSize={10} fontWeight="700" letterSpacing={2.4}>
-            <TextPath href="#side-rim" startOffset="50%" textAnchor="middle">
-              {side.toUpperCase()}
-            </TextPath>
-          </Text>
-        </Svg>
+        <RimText text="BOUNDARY" />
+        <RimText text={side.toUpperCase()} bottom />
         <View
           style={{
             position: 'absolute',
-            left: 7,
-            top: 7,
-            right: 7,
-            bottom: 7,
-            borderRadius: 55,
+            left: 9,
+            top: 9,
+            width: 136,
+            height: 136,
+            aspectRatio: 1,
+            borderRadius: 68,
             borderWidth: 2,
             borderColor: 'rgba(111,68,9,0.72)',
             alignItems: 'center',

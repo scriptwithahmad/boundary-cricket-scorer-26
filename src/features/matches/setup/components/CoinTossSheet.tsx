@@ -1,4 +1,5 @@
-import { View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Modal, Pressable, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Check, RotateCw } from 'lucide-react-native';
 import { AppText, Button, Card, Sheet, Tap } from '@/src/components/ui';
@@ -10,12 +11,37 @@ type Props = Pick<ReturnType<typeof useNewMatchController>, 'colors' | 'store' |
 
 export function CoinTossSheet({ controller }: { controller: Props }) {
   const { colors, store, teamA, teamB, tossWinner, coinSheetOpen, coinSide, coinCallerTeamId, setCoinCallerTeamId, coinCall, setCoinCall, coinFlipping, coinStyle, closeCoinSheet, flipCoin, flipAgain, teamName } = controller;
-  return (<Sheet
-    visible={coinSheetOpen}
-    onClose={closeCoinSheet}
-    title="Flip the coin"
-    subtitle="Choose a team and its call before flipping."
-  >
+  const [coinOverlayVisible, setCoinOverlayVisible] = useState(false);
+  const showLandingRef = useRef(false);
+  const handleSheetClosed = useCallback(() => {
+    if (showLandingRef.current) {
+      setCoinOverlayVisible(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (coinFlipping) {
+      showLandingRef.current = true;
+      setCoinOverlayVisible(true);
+    }
+  }, [coinFlipping]);
+
+  useEffect(() => {
+    if (coinSheetOpen) {
+      showLandingRef.current = false;
+      setCoinOverlayVisible(false);
+    }
+  }, [coinSheetOpen]);
+
+  return (
+    <>
+      <Sheet
+        visible={coinSheetOpen}
+        onClose={closeCoinSheet}
+        onClosed={handleSheetClosed}
+        title="Flip the coin"
+        subtitle="Choose a team and its call before flipping."
+      >
     <View style={{ alignItems: 'center', gap: 16, paddingVertical: 8 }}>
       <Animated.View
         style={[
@@ -145,5 +171,86 @@ export function CoinTossSheet({ controller }: { controller: Props }) {
         </View>
       </View>
     )}
-  </Sheet>);
+      </Sheet>
+      <Modal
+        visible={coinOverlayVisible}
+        transparent
+        animationType="none"
+        statusBarTranslucent
+        onRequestClose={() => setCoinOverlayVisible(false)}
+      >
+        <Pressable
+          onPress={() => {
+            if (!coinFlipping) setCoinOverlayVisible(false);
+          }}
+          accessibilityLabel="Dismiss coin result"
+          style={{
+            flex: 1,
+            backgroundColor: 'rgba(0, 0, 0, 0.72)',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 24,
+          }}
+        >
+          <Animated.View
+            style={[
+              {
+                width: 240,
+                height: 240,
+                alignItems: 'center',
+                justifyContent: 'center',
+              },
+            ]}
+          >
+            <Animated.View
+              style={[
+                {
+                  width: 164,
+                  height: 164,
+                  borderRadius: 82,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  shadowColor: '#000',
+                  shadowOpacity: 0.55,
+                  shadowRadius: 24,
+                  shadowOffset: { width: 10, height: 18 },
+                  elevation: 20,
+                },
+                coinStyle,
+              ]}
+            >
+              {coinSide ? (
+                <CoinFace side={coinSide} />
+              ) : (
+                <View
+                  style={{
+                    position: 'absolute',
+                    left: 5,
+                    top: 5,
+                    right: 5,
+                    bottom: 5,
+                    borderRadius: 67,
+                    borderWidth: 3,
+                    borderColor: '#FFF3B0',
+                    backgroundColor: '#D69A2E',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backfaceVisibility: 'hidden',
+                  }}
+                >
+                  <AppText variant="title" style={{ color: '#50330B' }}>?</AppText>
+                </View>
+              )}
+            </Animated.View>
+          </Animated.View>
+          <AppText variant="title" style={{ marginTop: 28, textAlign: 'center', color: '#FFFFFF' }}>
+            {coinFlipping ? 'Flipping…' : coinSide ? `It landed on ${coinSide}.` : ''}
+          </AppText>
+          <AppText variant="caption" style={{ marginTop: 8, textAlign: 'center', color: '#D7D7D7' }}>
+            Tap anywhere to continue
+          </AppText>
+        </Pressable>
+      </Modal>
+    </>
+  );
 }

@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { PressableProps, StyleProp, StyleSheet, ViewStyle } from 'react-native';
-import { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '@/src/theme';
 import { haptic } from '@/src/lib/haptics';
@@ -28,6 +28,7 @@ export function Tap({
   gradientColors?: readonly [string, string, ...string[]];
 }) {
   const { colors, isDark } = useTheme();
+  const reduceMotion = useReducedMotion();
   const flatStyle = StyleSheet.flatten(style);
   const background = flatStyle?.backgroundColor;
   const filledColors = [colors.primary, colors.accent, colors.danger, colors.four, colors.six];
@@ -46,11 +47,11 @@ export function Tap({
       accessibilityRole="button"
       disabled={disabled}
       onPressIn={(e) => {
-        s.value = withTiming(scaleTo, { duration: 90 });
+        s.value = reduceMotion ? scaleTo : withTiming(scaleTo, { duration: 90 });
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        s.value = withSpring(1, { damping: 14, stiffness: 260 });
+        s.value = reduceMotion ? 1 : withSpring(1, { damping: 14, stiffness: 260 });
         onPressOut?.(e);
       }}
       onPress={(e) => {

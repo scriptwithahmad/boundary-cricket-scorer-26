@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { StyleProp, ViewStyle } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { useTheme } from '@/src/theme';
 import { Tap } from './Tap';
 
@@ -16,6 +16,7 @@ export function Card({
   index?: number;
 }) {
   const { colors, isDark } = useTheme();
+  const reduceMotion = useReducedMotion();
   const base: ViewStyle = {
     backgroundColor: colors.surface,
     borderRadius: 20,
@@ -26,7 +27,9 @@ export function Card({
     shadowOffset: { width: 0, height: isDark ? 5 : 3 },
     elevation: isDark ? 3 : 1,
   };
-  const entering = index !== undefined ? FadeInDown.delay(Math.min(index, 8) * 50).duration(320) : undefined;
+  const entering = index !== undefined && !reduceMotion
+    ? FadeInDown.delay(Math.min(index, 8) * 50).duration(320)
+    : undefined;
   if (onPress) {
     return (
       <Animated.View entering={entering}>

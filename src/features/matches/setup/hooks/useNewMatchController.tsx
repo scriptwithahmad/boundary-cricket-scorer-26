@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { Check, ChevronDown, ChevronUp } from 'lucide-react-native';
 import { AppText, SectionHeader, Tap } from '@/src/components/ui';
 import { Avatar } from '@/src/components/cricket/Avatar';
@@ -12,6 +12,7 @@ import type { Format } from '@/src/types';
 import { MAX_SQUAD } from '../constants';
 import type { CoinSide } from '../constants';
 import { MATCH_FORMAT_OPTIONS } from '../components/FormatCards';
+import { haptic } from '@/src/lib/haptics';
 
 export function useNewMatchController() {
   const { format: fmtParam, tournamentId, fixtureId } = useLocalSearchParams<{ format?: string; tournamentId?: string; fixtureId?: string }>();
@@ -42,9 +43,18 @@ export function useNewMatchController() {
   const [coinCall, setCoinCall] = useState<CoinSide | null>(null);
   const [coinFlipping, setCoinFlipping] = useState(false);
   const coinRotation = useSharedValue(0);
+  const coinLift = useSharedValue(0);
+  const coinScale = useSharedValue(1);
   const reduceMotion = useReducedMotion();
   const coinStyle = useAnimatedStyle(() => ({
-    transform: [{ perspective: 800 }, { rotateY: `${coinRotation.value}deg` }],
+    transform: [
+      { perspective: 800 },
+      { translateY: coinLift.value },
+      { scale: coinScale.value },
+      { rotateX: `${coinRotation.value * 0.16}deg` },
+      { rotateY: `${coinRotation.value}deg` },
+      { rotateZ: `${coinRotation.value * 0.035}deg` },
+    ],
   }));
   const flipDuration = reduceMotion ? 450 : 1100;
 
@@ -53,6 +63,8 @@ export function useNewMatchController() {
     const timer = setTimeout(() => {
       setCoinSide(pendingCoinSide);
       coinRotation.value = 0;
+      coinLift.value = 0;
+      haptic.success();
       if (coinCallerTeamId && coinCall) {
         const winnerId = pendingCoinSide === coinCall
           ? coinCallerTeamId
@@ -63,7 +75,7 @@ export function useNewMatchController() {
       setCoinFlipping(false);
     }, flipDuration);
     return () => clearTimeout(timer);
-  }, [coinCall, coinCallerTeamId, coinFlipping, coinRotation, flipDuration, pendingCoinSide, teamA, teamB]);
+  }, [coinCall, coinCallerTeamId, coinFlipping, coinLift, coinRotation, flipDuration, pendingCoinSide, teamA, teamB]);
 
   const openCoinSheet = () => {
     setCoinSide(null);
@@ -95,11 +107,73 @@ export function useNewMatchController() {
     setCoinSide(null);
     setPendingCoinSide(result);
     setCoinFlipping(true);
+    setCoinSheetOpen(false);
     coinRotation.value = 0;
-    coinRotation.value = withTiming(1800, {
-      duration: flipDuration,
-      easing: Easing.out(Easing.cubic),
-    });
+    coinLift.value = 0;
+    coinScale.value = 1;
+    haptic.impact();
+    coinRotation.value = withSequence(
+      withTiming(720, {
+        duration: flipDuration * 0.34,
+        easing: Easing.in(Easing.quad),
+      }),
+      withTiming(1440, {
+        duration: flipDuration * 0.38,
+        easing: Easing.linear,
+      }),
+      withTiming(1800, {
+        duration: flipDuration * 0.28,
+        easing: Easing.out(Easing.cubic),
+      }),
+    );
+    coinLift.value = withSequence(
+      withTiming(-150, {
+        duration: flipDuration * 0.22,
+        easing: Easing.out(Easing.cubic),
+      }),
+      withTiming(-185, {
+        duration: flipDuration * 0.16,
+        easing: Easing.inOut(Easing.quad),
+      }),
+      withTiming(-105, {
+        duration: flipDuration * 0.18,
+        easing: Easing.in(Easing.quad),
+      }),
+      withTiming(-42, {
+        duration: flipDuration * 0.16,
+        easing: Easing.out(Easing.quad),
+      }),
+      withTiming(-14, {
+        duration: flipDuration * 0.14,
+        easing: Easing.in(Easing.quad),
+      }),
+      withTiming(-4, {
+        duration: flipDuration * 0.08,
+        easing: Easing.out(Easing.quad),
+      }),
+      withTiming(0, {
+        duration: flipDuration * 0.06,
+        easing: Easing.out(Easing.quad),
+      }),
+    );
+    coinScale.value = withSequence(
+      withTiming(1.08, {
+        duration: flipDuration * 0.22,
+        easing: Easing.out(Easing.quad),
+      }),
+      withTiming(0.94, {
+        duration: flipDuration * 0.34,
+        easing: Easing.inOut(Easing.quad),
+      }),
+      withTiming(1.02, {
+        duration: flipDuration * 0.22,
+        easing: Easing.out(Easing.quad),
+      }),
+      withTiming(1, {
+        duration: flipDuration * 0.22,
+        easing: Easing.out(Easing.quad),
+      }),
+    );
   };
 
   const flipAgain = () => {

@@ -1,6 +1,6 @@
-import { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { Easing, FadeIn, runOnJS, SlideInDown, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { ReactNode, useEffect, useRef, useState } from 'react';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { Easing, FadeIn, runOnJS, SlideInDown, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X } from 'lucide-react-native';
@@ -16,6 +16,7 @@ export function Sheet({
   subtitle,
   children,
   footer,
+  onClosed,
 }: {
   visible: boolean;
   onClose: () => void;
@@ -23,12 +24,16 @@ export function Sheet({
   subtitle?: string;
   children?: ReactNode;
   footer?: ReactNode;
+  onClosed?: () => void;
 }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+  const [modalVisible, setModalVisible] = useState(visible);
+  const closingRef = useRef(false);
   const dragY = useSharedValue(0);
+  const backdropOpacity = useSharedValue(1);
   const close = () => {
-    dragY.value = 0;
     onClose();
   };
   const dragGesture = Gesture.Pan()
@@ -47,10 +52,44 @@ export function Sheet({
   const dragStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: dragY.value }],
   }));
+  const backdropStyle = useAnimatedStyle(() => ({
+    opacity: backdropOpacity.value,
+  }));
+
+  useEffect(() => {
+    if (visible) {
+      closingRef.current = false;
+      setModalVisible(true);
+      dragY.value = 0;
+      backdropOpacity.value = 1;
+      return;
+    }
+
+    if (!modalVisible || closingRef.current) return;
+
+    closingRef.current = true;
+    backdropOpacity.value = withTiming(0, {
+      duration: 240,
+      easing: Easing.out(Easing.cubic),
+    });
+    dragY.value = withTiming(windowHeight, {
+      duration: 280,
+      easing: Easing.in(Easing.cubic),
+    });
+
+    const timer = setTimeout(() => {
+      setModalVisible(false);
+      closingRef.current = false;
+      onClosed?.();
+    }, 280);
+
+    return () => clearTimeout(timer);
+  }, [backdropOpacity, dragY, modalVisible, onClosed, visible, windowHeight]);
+
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={close} statusBarTranslucent>
+    <Modal visible={modalVisible} transparent animationType="none" onRequestClose={close} statusBarTranslucent>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <Animated.View entering={FadeIn.duration(180)} style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]}>
+        <Animated.View entering={FadeIn.duration(180)} style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }, backdropStyle]}>
           <Pressable style={{ flex: 1 }} onPress={close} accessibilityLabel="Close" />
         </Animated.View>
         <View style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center' }} pointerEvents="box-none">
