@@ -49,7 +49,11 @@ export function Sheet({
   }));
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={close} statusBarTranslucent>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={0}
+      >
         <Animated.View entering={FadeIn.duration(180)} style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]}>
           <Pressable style={{ flex: 1 }} onPress={close} accessibilityLabel="Close" />
         </Animated.View>
@@ -93,11 +97,13 @@ export function Sheet({
               style={{ flexGrow: 0, flexShrink: 1, minHeight: 0 }}
               contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 8, gap: 16 }}
               keyboardShouldPersistTaps="handled"
+              keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+              nestedScrollEnabled
               showsVerticalScrollIndicator={false}
             >
               {children}
+              {footer ? <View style={{ paddingTop: 4, gap: 8 }}>{footer}</View> : null}
             </ScrollView>
-            {footer ? <View style={{ paddingHorizontal: 20, paddingTop: 12, gap: 8 }}>{footer}</View> : null}
           </Animated.View>
         </View>
       </KeyboardAvoidingView>
